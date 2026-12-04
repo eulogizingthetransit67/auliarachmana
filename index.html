@@ -4,11 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Aulia Rachman · Links</title>
-<meta name="description" content="All my links in one place." />
+<meta name="description" content="hi, I'm Aman! Chemistry &amp; English learning, my blog, portfolio and socials." />
 <meta name="theme-color" content="#1E468E" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Aulia Rachman · Links" />
-<meta property="og:description" content="All my links in one place." />
+<meta property="og:description" content="hi, I'm Aman! Chemistry &amp; English learning, my blog, portfolio and socials." />
 <meta name="twitter:card" content="summary" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%231E468E'/%3E%3Ctext x='50' y='66' font-size='46' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3EAR%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -72,6 +72,16 @@ h1{font:600 clamp(26px,6vw,32px)/1.1 "Fredoka",sans-serif;text-wrap:balance}
 .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#1B2B4B}
 .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lb{flex:1}
+.lb small{display:block;font-weight:400;font-size:13.5px;line-height:1.35;color:var(--muted);margin-top:2px}
+.links a.highlight .lb small{color:#D6E4FA}
+
+.socials{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:-10px 0 24px}
+.socials a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:var(--card);color:light-dark(var(--biru-aman),#EEF4FF);border:1px solid var(--line);
+  transition:transform .15s ease,background .15s ease,color .15s ease}
+.socials a:hover{transform:translateY(-2px);background:var(--biru-cerah);color:#fff;border-color:var(--biru-cerah)}
+.socials a:focus-visible{outline:3px solid var(--biru-cerah);outline-offset:2px}
+.socials svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ar{flex:none;color:var(--muted);font-size:18px}
 
 .links a.highlight{background:var(--biru-aman);color:#fff;border-color:var(--biru-aman);box-shadow:0 4px 0 #142f60}
@@ -105,6 +115,7 @@ footer .spec i{width:18px;height:4px;border-radius:2px}
   <div class="avatar"><div id="avatar"></div></div>
   <h1 id="name"></h1>
   <p id="bio" class="bio"></p>
+  <nav id="socials" class="socials" aria-label="Social media"></nav>
   <nav id="links" class="links" aria-label="My links"></nav>
   <footer>
     <div class="spec" aria-hidden="true"></div>
@@ -129,20 +140,26 @@ footer .spec i{width:18px;height:4px;border-radius:2px}
    ================================================================== */
 const PROFILE = {
   name: "Aulia Rachman",
-  bio: "Chemistry & English Tutor · Founder of Belajar ngan Aman",
-  photo: "",
+  bio: "hi, I'm Aman! i love commuting, yapping, writing, running, and eating! :)",
+  photo: "https://taplink.st/a/c/e/0/2/45c686.png?4",
+  /* round icons under the bio: { icon, label, url } */
+  socials: [
+    { icon: "x",         label: "X (Twitter)", url: "https://x.com/rrachmanmy" },
+    { icon: "threads",   label: "Threads",     url: "https://threads.com/@rrachmanmy" },
+    { icon: "instagram", label: "Instagram",   url: "https://instagram.com/rrachmanmy/" },
+    { icon: "tiktok",    label: "TikTok",      url: "https://tiktok.com/@rrachmanmy" },
+    { icon: "medium",    label: "Medium",      url: "https://abilzaman.medium.com/" }
+  ],
+  /* buttons; add  sub: "..."  for a small second line */
   links: [
-    { icon: "whatsapp", label: "Book a class with me", url: "https://wa.me/62XXXXXXXXXX", highlight: true },
-    { section: "Learn with me" },
-    { icon: "flask",    label: "Belajar ngan Aman", url: "https://instagram.com/yourBnAaccount" },
-    { icon: "book",     label: "SAT & IELTS prep", url: "https://example.com" },
-    { icon: "youtube",  label: "Free video lessons", url: "https://youtube.com/@yourchannel" },
-    { section: "Find me online" },
-    { icon: "instagram", label: "Instagram", url: "https://instagram.com/yourusername" },
-    { icon: "tiktok",    label: "TikTok", url: "https://tiktok.com/@yourusername" },
-    { icon: "linkedin",  label: "LinkedIn", url: "https://linkedin.com/in/yourusername" },
-    { icon: "medium",    label: "My writing on Medium", url: "https://medium.com/@yourusername" },
-    { icon: "mail",      label: "Email me", url: "mailto:you@example.com" }
+    { icon: "file",  label: "My Portfolio", url: "https://canva.link/wqit8ni64yznedq" },
+    { icon: "globe", label: "My Blog (English)", url: "https://mineisbigyo.wordpress.com" },
+    { section: "Belajar ngan Aman" },
+    { icon: "whatsapp", label: "'Belajar ngan Aman' WhatsApp Channel", sub: "Let's learn Chemistry and English together for free!", url: "https://www.whatsapp.com/channel/0029VbDdHId4IBhBjdWWn11Y", highlight: true },
+    { icon: "drive",    label: "'Belajar ngan Aman' Study Materials", sub: "Click here to access the class materials (via Google Drive).", url: "https://drive.google.com/drive/folders/1G3zWP4L8IRV16xOi1jhDO6Hv4k7nnahM?usp=drive_link" },
+    { section: "Chemducation by Rachman" },
+    { icon: "flask", label: "Chemducation by Rachman (CbR)", sub: "Basic Chemistry for Everyone from ME!", url: "https://mineisbigyo.wordpress.com/chemducation-by-rachman-cbr/" },
+    { icon: "flask", label: "Kimia Instrumental 101 | Instrumental Chemistry 101", sub: "This is a part of CbR (Chemducation by Rachman)", url: "https://mineisbigyo.wordpress.com/kimia-instrumental-101-instrumental-chemistry-101/" }
   ]
 };
 /* ================= No need to touch anything below ================= */
@@ -161,6 +178,10 @@ const PROFILE = {
     book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
     flask:'<path d="M9 3h6"/><path d="M10 3v6L4.6 19a1.5 1.5 0 0 0 1.3 2h12.2a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7.5 15h9"/>',
     calendar:'<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>',
+    x:'<path d="M4 4l16 16M20 4 4 20"/>',
+    threads:'<path d="M16.5 11.2c-.6-2.6-2.4-3.7-4.4-3.7-2.6 0-4.3 2-4.3 4.5s1.7 4.5 4.3 4.5c2 0 3.6-1.2 3.6-3 0-1.6-1.4-2.5-3.2-2.5-1.5 0-2.6.8-2.6 2s1 1.8 2.1 1.8c2.6 0 3.6-2.3 3.6-4.8"/><path d="M19.5 15.5A8.5 8.5 0 1 1 20.5 9"/>',
+    drive:'<path d="M8.5 3h7l6 10.5-3.5 6h-12L2.5 13.5z"/><path d="M8.5 3l6 10.5h7"/><path d="M6 19.5l6-10.5"/>',
+    file:'<path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5"/><path d="M9 15.5c1.5 1.3 4.5 1.3 6 0"/><path d="M9.5 12h0M14.5 12h0"/>',
     link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'
   };
 
@@ -179,14 +200,22 @@ const PROFILE = {
   document.title = PROFILE.name + " · Links";
 
   const av = document.getElementById("avatar");
+  av.textContent = PROFILE.name.split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
   if (PROFILE.photo) {
     const img = document.createElement("img");
-    img.src = PROFILE.photo;
     img.alt = PROFILE.name;
-    av.replaceWith(img);
-  } else {
-    av.textContent = PROFILE.name.split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+    img.onload = () => av.replaceWith(img);  /* keep initials if the photo fails */
+    img.src = PROFILE.photo;
   }
+
+  const soc = document.getElementById("socials");
+  (PROFILE.socials || []).forEach(s => {
+    const a = document.createElement("a");
+    a.href = s.url; a.target = "_blank"; a.rel = "noopener";
+    a.setAttribute("aria-label", s.label); a.title = s.label;
+    a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[s.icon] || ICONS.link}</svg>`;
+    soc.appendChild(a);
+  });
 
   const nav = document.getElementById("links");
   let n = 0;
@@ -209,6 +238,11 @@ const PROFILE = {
     const lb = document.createElement("span");
     lb.className = "lb";
     lb.textContent = item.label;
+    if (item.sub) {
+      const sb = document.createElement("small");
+      sb.textContent = item.sub;
+      lb.appendChild(sb);
+    }
     const ar = document.createElement("span");
     ar.className = "ar";
     ar.setAttribute("aria-hidden", "true");

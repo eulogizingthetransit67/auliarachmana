@@ -7,8 +7,9 @@ My personal link page, the replacement for taplink.cc/rrachmanmy. It's a single 
 Open `index.html` and scroll to the box marked **✏️ EDIT EVERYTHING IN THIS BOX**. All the content lives in the `PROFILE` object there:
 
 - `name` and `bio`: your text.
-- `photo`: `""` shows your initials. To use a photo, upload one to the repo (for example `avatar.jpg`) and write its filename here.
-- `links`: one line per button, like `{ icon: "instagram", label: "Instagram", url: "https://..." }`. Add `highlight: true` to make a button big and blue. `{ section: "Title" }` adds a small heading.
+- `photo`: for now this points to your Taplink photo. Upload your photo to this repo (for example `avatar.jpg`) and write `"avatar.jpg"` here, so the page keeps working after you close Taplink. If the photo can't load, your initials show instead.
+- `socials`: the round icons under your bio.
+- `links`: one line per button, like `{ icon: "instagram", label: "Instagram", url: "https://..." }`. Add `sub: "..."` for a small second line, and `highlight: true` to make a button big and blue. `{ section: "Title" }` adds a small heading.
 
 Commit the change, and the host redeploys within a minute.
 
