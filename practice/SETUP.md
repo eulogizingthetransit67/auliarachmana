@@ -55,13 +55,26 @@ Two results go to the same student when the name and the group both match. Capit
 
 You can read, filter and chart the tabs as you like. **Attempts** has one row for each test sent, and **Responses** has one row for each answer. Do not rename the tabs or move their columns. To change a name, use the tutor page so that both tabs stay in step.
 
-## Changing the questions
+## Adding and changing questions
 
-The questions are in `practice/bank`, one file for each subject. Add new questions at the **end** of a lesson and do not reorder old ones, because existing tests refer to questions by their position. Then:
+On the tutor page, open **Questions** and press **Add a question**. You can write multiple choice, number, and word or phrase questions, and essay tasks for IELTS Writing. You can also make new lessons, new skills and new reading passages. The question joins the pool as soon as you save it.
 
-1. Run `node practice/tools/build.mjs`, which checks every question and rebuilds the file in `dist`.
-2. Paste the new file in Apps Script and save.
-3. Choose **Deploy > Manage deployments**, press the pencil, choose **New version**, and press **Deploy**. Your links stay the same. (A *new deployment* would change the URL.)
+- **To correct a built-in question:** tick its lesson under **New test**, open the question and press **Edit**. Your version takes its place.
+- **If you change an answer after students have sent a test,** their score stays the same and they still see the version they answered. Students who open the test later get the new version.
+- **Removing a question** takes it out of the pool only. Tests and results that already have it do not change, and you can put it back.
+
+Your questions are stored in the **Questions** and **Passages** tabs of your Google Sheet. Change them on the tutor page, not in the Sheet. Pictures in questions are not supported yet.
+
+## Updating the code in your Google Sheet
+
+Do this only when there is a new version of `dist/PracticeAmannzingly.gs`. Your tests, students, results and own questions stay as they are.
+
+1. Open your Google Sheet, then **Extensions > Apps Script**.
+2. Select all of the old code, delete it, paste the new file, and save.
+3. Choose **Deploy > Manage deployments** and press the pencil.
+4. Under **Version**, choose **New version**, then press **Deploy**. Do not choose *New deployment*: that would change the address.
+
+The built-in questions are in `practice/bank`, one file for each subject. When you add to them, add at the **end** of a lesson, because tests refer to these questions by position. Then run `node practice/tools/build.mjs`, which checks every question and rebuilds the file in `dist`.
 
 ## For developers
 

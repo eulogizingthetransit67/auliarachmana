@@ -14,7 +14,9 @@ var TABS = {
   Tests: ['code', 'title', 'subjects', 'lessons', 'questions', 'groups', 'options', 'status', 'created'],
   Students: ['id', 'name', 'group', 'aliases', 'status', 'created'],
   Attempts: ['id', 'code', 'title', 'student', 'group', 'typedName', 'submitted', 'minutes', 'right', 'total', 'percent', 'band', 'goodAt', 'toImprove', 'status', 'studentId', 'detail'],
-  Responses: ['attemptId', 'submitted', 'group', 'student', 'test', 'no', 'lesson', 'skill', 'question', 'answer', 'correctAnswer', 'result', 'seconds', 'questionId']
+  Responses: ['attemptId', 'submitted', 'group', 'student', 'test', 'no', 'lesson', 'skill', 'question', 'answer', 'correctAnswer', 'result', 'seconds', 'questionId'],
+  Questions: ['id', 'lesson', 'skill', 'question', 'correctAnswer', 'status', 'created', 'data'],
+  Passages: ['id', 'subject', 'title', 'text', 'created']
 };
 var NUM = { minutes: 1, right: 1, total: 1, percent: 1, band: 1, no: 1, seconds: 1 };
 
@@ -25,13 +27,7 @@ function onOpen() {
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   PropertiesService.getScriptProperties().setProperty('SHEET_ID', ss.getId());
-  Object.keys(TABS).forEach(function (name) {
-    var sh = ss.getSheetByName(name) || ss.insertSheet(name);
-    if (sh.getLastRow() === 0) {
-      sh.getRange(1, 1, 1, TABS[name].length).setValues([TABS[name]]).setFontWeight('bold');
-      sh.setFrozenRows(1);
-    }
-  });
+  Object.keys(TABS).forEach(tab_);
   if (!setting_('Teacher passcode')) {
     append_('Settings', [{ key: 'Teacher passcode', value: 'aman-' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), note: 'You type this to open the teacher page. You can change it here (use at least 10 characters).' }]);
   }
@@ -55,16 +51,18 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 function fail_(msg, code) { var e = new Error(msg); e.userMessage = msg; e.code = code || 'invalid'; throw e; }
 
 var PUBLIC = { test: getTest_, submit: submit_, result: getResult_ };
-var TEACHER = { login: function () { return {}; }, bank: function () { return { bank: BANK }; }, load: load_, createTest: createTest_, updateTest: updateTest_, attempt: teacherAttempt_, stats: stats_,
-  renameStudent: rename_, mergeStudents: merge_, splitStudent: split_, setStudentStatus: studentStatus_, deleteStudent: deleteStudent_, setAttemptStatus: attemptStatus_, gradeEssay: gradeEssay_ };
+var TEACHER = { login: function () { return {}; }, bank: function () { return { bank: BANK, own: true }; }, load: load_, createTest: createTest_, updateTest: updateTest_, attempt: teacherAttempt_, stats: stats_,
+  renameStudent: rename_, mergeStudents: merge_, splitStudent: split_, setStudentStatus: studentStatus_, deleteStudent: deleteStudent_, setAttemptStatus: attemptStatus_, gradeEssay: gradeEssay_, saveQuestion: saveQuestion_, setQuestionStatus: questionStatus_ };
+var POOL = { test: 1, submit: 1, result: 1, bank: 1, createTest: 1, attempt: 1, stats: 1, gradeEssay: 1, saveQuestion: 1, setQuestionStatus: 1 };   // requests that need the question pool
 var READS = { login: 1, bank: 1, load: 1, attempt: 1, stats: 1 };
 
 function api_(req) {
   var a = String(req.action || ''), out;
-  if (Object.prototype.hasOwnProperty.call(PUBLIC, a)) out = PUBLIC[a](req);
+  if (Object.prototype.hasOwnProperty.call(PUBLIC, a)) { if (POOL[a]) addOwn_(); out = PUBLIC[a](req); }
   else if (Object.prototype.hasOwnProperty.call(TEACHER, a)) {
     var pass = setting_('Teacher passcode');
     if (!pass || String(req.key || '') !== pass) { Utilities.sleep(700); fail_('That passcode is not right.', 'auth'); }
+    if (POOL[a]) addOwn_();
     out = READS[a] ? TEACHER[a](req) : locked_(function () { return TEACHER[a](req); });
   } else fail_('Unknown request.');
   out.ok = true;
@@ -84,8 +82,14 @@ function ss_() {
   if (!id) fail_('The Google Sheet is not set up yet. Run "setup" first.', 'setup');
   return (SS_ = SpreadsheetApp.openById(id));
 }
+// Finds a tab, and makes it first if it is not there yet.
+function tab_(name) {
+  var sh = ss_().getSheetByName(name) || ss_().insertSheet(name);
+  if (sh.getLastRow() === 0) { sh.getRange(1, 1, 1, TABS[name].length).setValues([TABS[name]]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
 function rows_(tab) {
-  var v = ss_().getSheetByName(tab).getDataRange().getValues(), cols = TABS[tab], out = [];
+  var v = tab_(tab).getDataRange().getValues(), cols = TABS[tab], out = [];
   for (var i = 1; i < v.length; i++) {
     if (v[i][0] === '') continue;
     var o = { _row: i + 1 };
@@ -165,6 +169,7 @@ function submit_(req) {
     if (groups.indexOf(group) < 0) fail_('Please choose your class.');
     var ans = req.answers || {}, secs = req.times || {};
     var items = parse_(t.questions, []).filter(function (q) { return has_(BANK.q, q); }).map(function (qid) {
+      for (var old = qid; !has_(ans, qid) && old && has_(BANK.q, old); old = BANK.q[old].prev) if (has_(ans, old)) qid = old;   // changed while this student was working: mark the version they saw
       var q = BANK.q[qid], v = has_(ans, qid) ? ans[qid] : null;
       if (v !== null) v = String(v).slice(0, 12000);
       if (v !== null && !v.trim()) v = null;
@@ -227,7 +232,8 @@ function isRight_(q, v) {
   if (q.n !== undefined) { var tol = q.tol || Math.max(1e-6, Math.abs(q.n) * 1e-6); return numbers_(v).some(function (x) { return Math.abs(x - q.n) <= tol + 1e-9; }); }
   return q.a.some(function (k) { return words_(k) === words_(v); });
 }
-function key_(q) { if (q.t === 'mcq') return q.o[q.a]; if (q.t === 'essay') return ''; if (q.n !== undefined) { var s = String(Math.round(q.n * 1000) / 1000); return (q.l.indexOf('chem.') === 0 ? s.replace('.', ',') : s) + (q.unit ? ' ' + q.unit : ''); } return q.a[0]; }
+function numText_(n) { return String(Math.abs(n) >= 1 ? Math.round(n * 1000) / 1000 : Number(n.toPrecision(4))); }
+function key_(q) { if (q.t === 'mcq') return q.o[q.a]; if (q.t === 'essay') return ''; if (q.n !== undefined) { var s = numText_(q.n); return (q.l.indexOf('chem.') === 0 ? s.replace('.', ',') : s) + (q.unit ? ' ' + q.unit : ''); } return q.a[0]; }
 function show_(q, v) { if (v === null || v === undefined) return ''; return q.t === 'mcq' ? (q.o[v] === undefined ? '' : q.o[v]) : v; }
 // Turns "$\ce{H2O}$" style text into something readable in a spreadsheet cell.
 function plain_(s) {
@@ -345,11 +351,144 @@ function updateTest_(req) {
 function teacherAttempt_(req) { return { result: resultView_(find_(rows_('Attempts'), 'id', req.id, 'attempt'), true) }; }
 function stats_(req) {
   var t = find_(rows_('Tests'), 'code', req.code, 'test'), S = {};
-  parse_(t.questions, []).forEach(function (id) { if (has_(BANK.q, id)) S[id] = { id: id, n: 0, right: 0, blank: 0, picks: {}, secs: 0 }; });
+  var row = function (id) { if (!S[id] && has_(BANK.q, id)) S[id] = { id: id, n: 0, right: 0, blank: 0, picks: {}, secs: 0 }; return S[id]; };
+  parse_(t.questions, []).forEach(row);
   rows_('Attempts').filter(function (a) { return a.code === t.code && a.status === 'active'; }).forEach(function (a) {
-    parse_(a.detail, { items: [] }).items.forEach(function (i) { var s = S[i.id]; if (!s) return; s.n++; s.secs += i.s; if (i.a === null) s.blank++; else if (i.ok) s.right++; else if (i.ok === false) { var k = String(i.a).slice(0, 60); s.picks[k] = (s.picks[k] || 0) + 1; } });
+    parse_(a.detail, { items: [] }).items.forEach(function (i) { var s = row(i.id); if (!s) return; s.n++; s.secs += i.s; if (i.a === null) s.blank++; else if (i.ok) s.right++; else if (i.ok === false) { var k = String(i.a).slice(0, 60); s.picks[k] = (s.picks[k] || 0) + 1; } });
   });
   return { items: Object.keys(S).map(function (k) { return S[k]; }) };
+}
+
+/* ---------- The tutor's own questions ----------
+   Built-in questions live in BANK below. The tutor's own are rows in the Questions tab and are mixed in on every request.
+   A question that a test already uses is never rewritten when its answer changes: the new version gets its own id,
+   so results that were already sent keep showing exactly what the student saw. */
+var BUILT_IN_;
+function addOwn_() {
+  if (BUILT_IN_) BANK = JSON.parse(BUILT_IN_); else BUILT_IN_ = JSON.stringify(BANK);
+  LES_ = null;
+  rows_('Passages').forEach(function (p) { BANK.passages[p.id] = { title: p.title, text: p.text.trim(), own: p.subject }; });
+  var replaced = {}, live = [];
+  rows_('Questions').forEach(function (r) {
+    var d = parse_(r.data, null), q = d && d.q; if (!q || !q.l || !q.t || !q.q) return;       // a row that was edited by hand and broke is skipped
+    var L = place_(q.l, d.lesson); if (!L) return;
+    if (!L.skills[q.s]) L.skills[q.s] = d.skill || [L.name, ''];
+    q.own = r.status; BANK.q[r.id] = q;
+    if (r.status === 'active') { live.push([L, r.id]); if (q.from) replaced[q.from] = 1; }
+  });
+  Object.keys(replaced).forEach(function (id) { var L = has_(BANK.q, id) && lesson_(BANK.q[id].l); if (L) L.q = L.q.filter(function (x) { return x !== id; }); });
+  live.forEach(function (x) { x[0].q.push(x[1]); });
+}
+function subject_(id) { return BANK.subjects.filter(function (s) { return s.id === id; })[0]; }
+// Finds a lesson by id, and makes the tutor's own lesson if it is not in the pool yet.
+function place_(id, name) {
+  var L = lesson_(id); if (L) return L;
+  var p = id.split('.'), S = subject_(p[0]); if (!S || !name) return null;
+  var T = S.topics.filter(function (t) { return t.id === p[1]; })[0];
+  if (!T) { T = { id: 'own', name: S.lang === 'id' ? 'Materi tambahan' : 'My own lessons', level: '', lessons: [] }; S.topics.push(T); }
+  L = { id: id, name: name, skills: {}, q: [], own: true }; T.lessons.push(L); LES_[id] = L;
+  return L;
+}
+function short_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 8); }
+function text_(s, max, what) {
+  s = String(s === undefined || s === null ? '' : s).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  if (s.length > max) fail_('The ' + what + ' is too long. Please keep it under ' + max + ' characters.');
+  return s;
+}
+function sameName_(a, b) { return clean_(a, 200).toLowerCase() === clean_(b, 200).toLowerCase(); }
+function saveQuestion_(req) {
+  var f = req.question || {}, base = null, S = subject_(f.subject); if (!S) fail_('Choose a subject.');
+  if (req.id) { if (!has_(BANK.q, req.id)) fail_('Could not find that question.', 'missing'); base = BANK.q[req.id]; }
+  var mine = base && base.own ? find_(rows_('Questions'), 'id', req.id, 'question') : null;
+  if (mine && mine.status !== 'active') fail_('This question was changed or removed in another window. Refresh the page and try again.');
+
+  // Lesson and skill: an existing one, or a new one with the name the tutor typed.
+  var all = []; S.topics.forEach(function (t) { t.lessons.forEach(function (l) { all.push(l); }); });
+  var L = all.filter(function (l) { return l.id === f.lesson; })[0], lname = clean_(f.newLesson, 100);
+  if (!L) {
+    if (!lname) fail_('Choose a lesson, or type a name for a new one.');
+    L = all.filter(function (l) { return sameName_(l.name, lname); })[0];
+    if (!L) { var T = S.topics.filter(function (t) { return t.id === f.topic; })[0]; L = { id: S.id + '.' + (T ? T.id : 'own') + '.u' + short_(), name: lname, skills: {}, q: [], own: true }; }
+  }
+  var q = { t: f.type, l: L.id }, sk = has_(L.skills, f.skill) ? f.skill : null, sname = clean_(f.newSkill, 120) || L.name;
+  if (!sk) sk = Object.keys(L.skills).filter(function (k) { return sameName_(L.skills[k][0], sname); })[0];
+  var skill = sk ? L.skills[sk] : [sname, text_(f.tip, 500, 'study tip') || (S.lang === 'id' ? 'Baca lagi pembahasannya, lalu kerjakan soal serupa tanpa melihat jawaban.' : 'Read the explanation again, then try a similar question without looking.')];
+  q.s = sk || 'u' + short_();
+
+  q.q = text_(f.text, 6000, 'question'); if (!q.q) fail_('Type the question.');
+  q.x = text_(f.explanation, 6000, 'explanation');
+  q.d = [1, 2, 3].indexOf(Number(f.level)) > -1 ? Number(f.level) : 2;
+  if (q.t === 'mcq') {
+    var opts = (f.options || []).slice(0, 8).map(function (o, i) { return { text: text_(o.text, 1500, 'option'), why: text_(o.why, 1000, 'note'), right: i === Number(f.right) }; }).filter(function (o) { return o.text; });
+    if (opts.length < 2) fail_('Type at least two options.');
+    if (!opts.some(function (o) { return o.right; })) fail_('Mark which option is correct.');
+    opts.forEach(function (o, i) { opts.forEach(function (p, j) { if (j > i && o.text.replace(/\s+/g, ' ') === p.text.replace(/\s+/g, ' ')) fail_('Two options are the same: "' + plain_(o.text) + '".'); }); });
+    if (f.keepOrder) q.fixed = 1;
+    else if (!base) for (var i = opts.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), z = opts[i]; opts[i] = opts[j]; opts[j] = z; }
+    q.o = opts.map(function (o) { return o.text; }); q.w = {};
+    opts.forEach(function (o, k) { if (o.right) q.a = k; else if (o.why) q.w[k] = o.why; });
+  } else if (q.t === 'number') {
+    q.t = 'short'; var typed = text_(f.number, 40, 'answer'), n = numbers_(typed)[0];
+    if (n === undefined || !isFinite(n)) fail_('Type the correct answer as a number, such as 0.25 or 3/4. Put the unit in its own box.');
+    if (n !== 0 && Math.abs(n) < 1e-6) fail_('That number is too small to type as a decimal. Use multiple choice for this question.');
+    q.n = Number(n.toPrecision(10)); q.unit = clean_(f.unit, 20) || undefined;
+    var tol = String(f.tolerance === undefined ? '' : f.tolerance).trim() ? numbers_(f.tolerance)[0] : 0;
+    if (tol === undefined || tol < 0) fail_('Type the accepted difference as a number, such as 0.02, or leave it empty.');
+    if (!tol && Math.abs(q.n - Number(numText_(q.n))) > 1e-9) tol = Number((Math.abs(q.n) * 0.012).toPrecision(2));   // 1/3: accept 0.33
+    if (!tol && q.n && Math.abs(q.n) < 0.001) tol = Number((Math.abs(q.n) * 0.01).toPrecision(2));   // small values need a tighter check than the usual 0.000001
+    if (tol) q.tol = tol;
+  } else if (q.t === 'words') {
+    q.t = 'short'; q.a = String(f.accept || '').split('\n').map(function (w) { return text_(w, 80, 'answer'); }).filter(function (w) { return words_(w); });
+    if (!q.a.length) fail_('Type at least one accepted answer.');
+  } else if (q.t === 'essay') {
+    if (S.id !== 'iew') fail_('Essay tasks belong in IELTS Writing.');
+    q.task = Number(f.task) === 1 ? 1 : 2; q.min = Math.max(20, Math.min(1000, Math.round(Number(f.min) || (q.task === 1 ? 150 : 250))));
+  } else fail_('Choose the type of question.');
+
+  // Reading passage: one that exists, or a new one. Several questions can share it.
+  var P = f.passage || {}, pid = String(P.id || ''), known = pid && has_(BANK.passages, pid), newP = null;
+  if (known && !BANK.passages[pid].own) q.p = pid;
+  else if (known || pid === 'new') {
+    newP = { subject: S.id, title: clean_(P.title, 120), text: text_(P.text, 20000, 'passage') };
+    if (!newP.text) fail_('Paste the reading passage, or choose "No passage".');
+    if (!newP.title) fail_('Give the passage a title.');
+    q.p = known ? pid : 'own-' + short_();
+  } else if (pid) fail_('Could not find that passage.');
+
+  var id = req.id, before = null, sameSubject = base && base.l.split('.')[0] === S.id;
+  if (base) {
+    ['tb', 'ch', 'fam'].forEach(function (k) { if (base[k] !== undefined && (k === 'fam' || f.keepFigure !== false)) q[k] = base[k]; });
+    if (base.from || !base.own) q.from = base.from || req.id;
+    if (base.prev) q.prev = base.prev;
+    var sig = function (x) { return JSON.stringify([x.t, x.o, x.a, x.n, x.tol, x.p, x.task, x.fixed]); };
+    var inUse = function () { var k = '"' + req.id + '"'; return rows_('Tests').some(function (t) { return t.questions.indexOf(k) > -1; }) || rows_('Attempts').some(function (a) { return a.detail.indexOf(k) > -1; }); };
+    if (!mine || !sameSubject || (sig(base) !== sig(q) && inUse())) { before = req.id; q.prev = before; id = null; }
+  }
+  if (!id) id = L.id + '.u' + short_();
+  var row = { id: id, lesson: L.name, skill: skill[0], question: plain_(q.q), correctAnswer: plain_(key_(q)), status: 'active', created: mine ? mine.created : now_(), data: JSON.stringify({ q: q, lesson: L.name, skill: skill }) };
+  if (row.data.length > 45000) fail_('This question is too long to store. Move the long text to a reading passage.');
+
+  if (newP) {
+    var old = rows_('Passages').filter(function (p) { return p.id === q.p; })[0];
+    if (old) { if (old.title !== newP.title || old.text.trim() !== newP.text) { old.title = newP.title; old.text = newP.text; save_('Passages', old); } }
+    else { newP.id = q.p; newP.created = now_(); append_('Passages', [newP]); }
+  }
+  if (mine && !before) { row._row = mine._row; save_('Questions', row); }
+  else {
+    append_('Questions', [row]);
+    if (before) {
+      if (mine) { mine.status = 'replaced'; save_('Questions', mine); }
+      rows_('Tests').forEach(function (t) { var ids = parse_(t.questions, []), at = ids.indexOf(before); if (at > -1 && sameSubject) { ids[at] = id; t.questions = JSON.stringify(ids); save_('Tests', t); } });
+    }
+  }
+  addOwn_();
+  return { id: id, bank: BANK };
+}
+function questionStatus_(req) {
+  var r = find_(rows_('Questions'), 'id', req.id, 'question');
+  if (['active', 'removed'].indexOf(req.status) < 0 || r.status === 'replaced') fail_('This question cannot be changed.');
+  r.status = req.status; save_('Questions', r); addOwn_();
+  return { bank: BANK };
 }
 
 /* Student records: rename, merge, separate, remove, restore, delete */
