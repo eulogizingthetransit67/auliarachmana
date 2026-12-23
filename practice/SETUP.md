@@ -32,9 +32,13 @@ Claude can do steps 2 and 3 for you once the repository exists and you have the 
 
 ## Using it
 
-- **New test:** tick lessons, check the questions, choose the group, and press **Create the link**. Send the link to the class.
+- **New test:** tick lessons, check the questions, choose the group, and press **Create the link**. Send the link or the QR code to the class. **Link and QR** on the Tests page shows them again, saves the QR code as a picture, and shows it on the full screen.
 - **Tests:** see who has sent answers and which questions were hardest. Close a test, or open it again.
 - **Students:** every student's log. Rename, merge, separate, remove, restore or delete.
+
+### A short link
+
+Make one short link to your start page (`https://YOUR-USERNAME.github.io/practice-amannzingly/`) with any link shortener. Put it in the website's `config.js`, between the quotes after `short:`. Every QR picture and WhatsApp message then says "open (your short link) and type (the test code)". You make it once and it works for every test.
 
 ### How names are stored
 
