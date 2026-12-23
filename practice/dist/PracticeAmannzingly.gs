@@ -16,7 +16,8 @@ var TABS = {
   Attempts: ['id', 'code', 'title', 'student', 'group', 'typedName', 'submitted', 'minutes', 'right', 'total', 'percent', 'band', 'goodAt', 'toImprove', 'status', 'studentId', 'detail'],
   Responses: ['attemptId', 'submitted', 'group', 'student', 'test', 'no', 'lesson', 'skill', 'question', 'answer', 'correctAnswer', 'result', 'seconds', 'questionId'],
   Questions: ['id', 'lesson', 'skill', 'question', 'correctAnswer', 'status', 'created', 'data'],
-  Passages: ['id', 'subject', 'title', 'text', 'created']
+  Passages: ['id', 'subject', 'title', 'text', 'created'],
+  Pictures: ['id', 'part', 'data', 'created']
 };
 var NUM = { minutes: 1, right: 1, total: 1, percent: 1, band: 1, no: 1, seconds: 1 };
 
@@ -51,10 +52,10 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 function fail_(msg, code) { var e = new Error(msg); e.userMessage = msg; e.code = code || 'invalid'; throw e; }
 
 var PUBLIC = { test: getTest_, submit: submit_, result: getResult_ };
-var TEACHER = { login: function () { return {}; }, bank: function () { return { bank: BANK, own: true }; }, load: load_, createTest: createTest_, updateTest: updateTest_, attempt: teacherAttempt_, stats: stats_,
-  renameStudent: rename_, mergeStudents: merge_, splitStudent: split_, setStudentStatus: studentStatus_, deleteStudent: deleteStudent_, setAttemptStatus: attemptStatus_, gradeEssay: gradeEssay_, saveQuestion: saveQuestion_, setQuestionStatus: questionStatus_ };
+var TEACHER = { login: function () { return {}; }, bank: function () { return { bank: BANK, own: true, pictures: true }; }, load: load_, createTest: createTest_, updateTest: updateTest_, attempt: teacherAttempt_, stats: stats_,
+  renameStudent: rename_, mergeStudents: merge_, splitStudent: split_, setStudentStatus: studentStatus_, deleteStudent: deleteStudent_, setAttemptStatus: attemptStatus_, gradeEssay: gradeEssay_, saveQuestion: saveQuestion_, setQuestionStatus: questionStatus_, pictures: function (req) { return { pictures: pictures_((req.ids || []).slice(0, 40).map(function (i) { return '[[pic:' + i; }).join()) }; }, savePicture: savePicture_, setShortLink: shortLink_ };
 var POOL = { test: 1, submit: 1, result: 1, bank: 1, createTest: 1, attempt: 1, stats: 1, gradeEssay: 1, saveQuestion: 1, setQuestionStatus: 1 };   // requests that need the question pool
-var READS = { login: 1, bank: 1, load: 1, attempt: 1, stats: 1 };
+var READS = { pictures: 1, login: 1, bank: 1, load: 1, attempt: 1, stats: 1 };
 
 function api_(req) {
   var a = String(req.action || ''), out;
@@ -150,6 +151,7 @@ function getTest_(req) {
     return { id: id, t: q.t, q: q.q, o: q.o, p: q.p, tb: q.tb, ch: q.ch, fixed: q.fixed, unit: q.unit, num: q.n !== undefined, min: q.min, task: q.task };
   });
   v.passages = P;
+  v.pictures = pictures_(JSON.stringify([v.questions, P]));
   return { test: v };
 }
 function langOf_(ids) { var id = ids.length && ids.every(function (q) { return q.indexOf('chem.') === 0; }); return id ? 'id' : 'en'; }
@@ -192,8 +194,9 @@ function submit_(req) {
 function getResult_(req) {
   var a = find_(rows_('Attempts'), 'id', String(req.id || ''), 'result');
   if (a.status !== 'active') fail_('This result is no longer available.', 'missing');
-  return { result: resultView_(a, false) };
+  return { result: withPictures_(resultView_(a, false)) };
 }
+function withPictures_(view) { view.pictures = pictures_(JSON.stringify([view.items, view.passages, view.feedback])); return view; }
 function resultView_(a, full) {
   var t = rows_('Tests').filter(function (x) { return x.code === a.code; })[0], opt = t ? parse_(t.options, {}) : {}, d = parse_(a.detail, { items: [] });
   var items = d.items.filter(function (i) { return has_(BANK.q, i.id); }), lang = langOf_(items.map(function (i) { return i.id; }));
@@ -237,7 +240,7 @@ function key_(q) { if (q.t === 'mcq') return q.o[q.a]; if (q.t === 'essay') retu
 function show_(q, v) { if (v === null || v === undefined) return ''; return q.t === 'mcq' ? (q.o[v] === undefined ? '' : q.o[v]) : v; }
 // Turns "$\ce{H2O}$" style text into something readable in a spreadsheet cell.
 function plain_(s) {
-  s = String(s).replace(/\\\$/g, '\u0001').replace(/\$/g, '').replace(/\{,\}/g, ',').replace(/\*\*|\*/g, '');
+  s = String(s).replace(/\[\[pic:[a-z0-9]+(?:\|([^\]]*))?\]\]/g, function (m, d) { return d && d !== 'picture' ? '[picture: ' + d + ']' : '[picture]'; }).replace(/\\\$/g, '\u0001').replace(/\$/g, '').replace(/\{,\}/g, ',').replace(/\*\*|\*/g, '');
   s = s.replace(/\\[dt]?frac(\d)(\d)/g, '$1/$2').replace(/\\(cos|sin|tan|log|sqrt)\b(?!\{)/g, '$1').replace(/\\ell\b/g, 'ℓ').replace(/\\approx/g, '≈').replace(/\\ne\b/g, '≠').replace(/\\Rightarrow/g, '→');
   for (var i = 0; i < 4; i++) s = s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/\\(?:ce|text|overline|sqrt(?:\[\d\])?)\{([^{}]*)\}/g, function (m, a) { return m.indexOf('sqrt') > 0 ? '√(' + a + ')' : a; }).replace(/([\^_])\{([^{}]*)\}/g, '$1$2');
   return s.replace(/\\times/g, '×').replace(/\\cdot/g, '·').replace(/\\pi/g, 'π').replace(/\\le\b/g, '≤').replace(/\\ge\b/g, '≥').replace(/\\Delta/g, 'Δ').replace(/\\alpha/g, 'α').replace(/\\circ/g, '°').replace(/<=>/g, '⇌').replace(/->|\\rightarrow/g, '→').replace(/\\[a-zA-Z]+/g, '').replace(/\\[,\s]/g, ' ').replace(/[{}]/g, '').replace(/\u0001/g, '$').replace(/[ \t]+/g, ' ').trim();
@@ -315,6 +318,7 @@ function load_() {
       var toMark = parse_(a.detail, { items: [] }).items.filter(function (i) { return i.ok === null && i.a && !i.mark; }).length;
       return { id: a.id, code: a.code, title: a.title, studentId: a.studentId, typed: a.typedName, group: a.group, submitted: a.submitted, minutes: a.minutes, right: a.right, total: a.total, percent: a.percent, band: a.band, goodAt: a.goodAt, toImprove: a.toImprove, status: a.status, toMark: toMark };
     }).reverse(),
+    short: setting_('Short link'),
     sheetUrl: ss_().getUrl()
   };
 }
@@ -348,7 +352,7 @@ function updateTest_(req) {
   save_('Tests', t);
   return {};
 }
-function teacherAttempt_(req) { return { result: resultView_(find_(rows_('Attempts'), 'id', req.id, 'attempt'), true) }; }
+function teacherAttempt_(req) { return { result: withPictures_(resultView_(find_(rows_('Attempts'), 'id', req.id, 'attempt'), true)) }; }
 function stats_(req) {
   var t = find_(rows_('Tests'), 'code', req.code, 'test'), S = {};
   var row = function (id) { if (!S[id] && has_(BANK.q, id)) S[id] = { id: id, n: 0, right: 0, blank: 0, picks: {}, secs: 0 }; return S[id]; };
@@ -491,6 +495,43 @@ function questionStatus_(req) {
   return { bank: BANK };
 }
 
+/* ---------- Pictures ----------
+   A question holds "[[pic:id|description]]" where the picture goes. The picture itself is text in the Pictures tab,
+   cut into parts because one cell holds at most 50,000 characters. */
+var PART = 45000;
+function savePicture_(req) {
+  var d = String(req.data || '');
+  if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/]+=*$/.test(d)) fail_('That file could not be read as a picture. Save it as JPG or PNG and try again.');
+  if (d.length > 200000) fail_('That picture is too large.');
+  var id = short_() + short_().slice(0, 4), when = now_(), parts = [];
+  for (var i = 0; i < d.length; i += PART) parts.push({ id: id, part: i / PART + 1, data: d.slice(i, i + PART), created: when });
+  tab_('Pictures'); append_('Pictures', parts);
+  return { id: id };
+}
+// Reads only the pictures that the given text mentions.
+function pictures_(text) {
+  var want = {}, out = {}, m, re = /\[\[pic:([a-z0-9]+)/g, any = false;
+  while ((m = re.exec(text))) { want[m[1]] = 1; any = true; }
+  if (!any) return out;
+  var sh = tab_('Pictures'), n = sh.getLastRow() - 1; if (n < 1) return out;
+  var ids = sh.getRange(2, 1, n, 1).getValues();
+  for (var i = 0; i < n; i++) {
+    var id = String(ids[i][0]); if (!has_(want, id) || has_(out, id)) continue;
+    var len = 1; while (i + len < n && String(ids[i + len][0]) === id) len++;
+    out[id] = sh.getRange(i + 2, 3, len, 1).getValues().map(function (r) { return r[0]; }).join('').replace(/\s/g, '');
+    i += len - 1;
+  }
+  return out;
+}
+function shortLink_(req) {
+  var u = String(req.url || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  if (u && !/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/[^\s<>"']*)?$/i.test(u)) fail_('That does not look like a link. It should look like tinyurl.com/your-name.');
+  if (u.length > 80) fail_('That link is not short. Paste the short one.');
+  var r = rows_('Settings').filter(function (x) { return x.key === 'Short link'; })[0];
+  if (r) { r.value = u; save_('Settings', r); } else append_('Settings', [{ key: 'Short link', value: u, note: 'A short link to the start page of your website. You can change it on the tutor page.' }]);
+  return { short: u };
+}
+
 /* Student records: rename, merge, separate, remove, restore, delete */
 function relabel_(attemptIds, student) {                       // moves attempts (and their answers) to a student
   var set = {}; attemptIds.forEach(function (i) { set[i] = 1; });
@@ -570,7 +611,7 @@ function gradeEssay_(req) {
   a.band = Math.round(sum / w * 2) / 2; a.detail = JSON.stringify(d); save_('Attempts', a);
   var rs = rows_('Responses').filter(function (r) { return r.attemptId === a.id && r.questionId === it.id; })[0];
   if (rs) { rs.result = 'Band ' + it.mark.band; save_('Responses', rs); }
-  return { result: resultView_(a, true) };
+  return { result: withPictures_(resultView_(a, true)) };
 }
 
 

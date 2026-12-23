@@ -38,7 +38,7 @@ Claude can do steps 2 and 3 for you once the repository exists and you have the 
 
 ### A short link
 
-Make one short link to your start page (`https://YOUR-USERNAME.github.io/practice-amannzingly/`) with any link shortener. Put it in the website's `config.js`, between the quotes after `short:`. Every QR picture and WhatsApp message then says "open (your short link) and type (the test code)". You make it once and it works for every test.
+Make one short link to your start page with any link shortener. On the tutor page, open **Tests**, press **Link and QR** on any test, then **Add a short link**. Every QR picture and WhatsApp message then says "open (your short link) and type (the test code)". You do it once and it works for every test.
 
 ### How names are stored
 
@@ -59,11 +59,12 @@ You can read, filter and chart the tabs as you like. **Attempts** has one row fo
 
 On the tutor page, open **Questions** and press **Add a question**. You can write multiple choice, number, and word or phrase questions, and essay tasks for IELTS Writing. You can also make new lessons, new skills and new reading passages. The question joins the pool as soon as you save it.
 
+- **Pictures:** click where the picture should go, then press **Picture** or paste a screenshot. This works in questions, options, explanations and reading passages. Pictures are stored in the **Pictures** tab.
 - **To correct a built-in question:** tick its lesson under **New test**, open the question and press **Edit**. Your version takes its place.
 - **If you change an answer after students have sent a test,** their score stays the same and they still see the version they answered. Students who open the test later get the new version.
 - **Removing a question** takes it out of the pool only. Tests and results that already have it do not change, and you can put it back.
 
-Your questions are stored in the **Questions** and **Passages** tabs of your Google Sheet. Change them on the tutor page, not in the Sheet. Pictures in questions are not supported yet.
+Your questions are stored in the **Questions**, **Passages** and **Pictures** tabs of your Google Sheet. Change them on the tutor page, not in the Sheet.
 
 ## Updating the code in your Google Sheet
 
