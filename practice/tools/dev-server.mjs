@@ -1,0 +1,8 @@
+// node practice/tools/dev-server.mjs   Opens the whole app on this computer with sample data. Nothing is saved.
+import http from 'node:http'; import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), rd = f => fs.readFileSync(path.join(root, f), 'utf8'), port = +process.env.PORT || 8080;
+const c = vm.createContext({ console }); for (const f of ['tools/fake-google.js', 'dist/PracticeAmannzingly.gs', 'tools/demo-seed.js']) vm.runInContext(rd(f), c);
+const type = { html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2' };
+http.createServer((q, s) => { const u = new URL(q.url, 'http://x'); if (q.method === 'POST') { let b = ''; q.on('data', d => b += d); q.on('end', () => { s.setHeader('Content-Type', 'application/json'); s.end(c.doPost({ postData: { contents: b } }).text); }); return; }
+  if (u.pathname === '/config.js') { s.setHeader('Content-Type', 'text/javascript'); return s.end(rd('site/config.js').replace('api: ""', 'api: "https://localhost/"').replace('};', '};\nconst _f = fetch; window.fetch = (u, o) => _f("https://localhost/" === u ? "/api" : u, o);')); }
+  const f = path.join(root, 'site', path.normalize(u.pathname === '/' ? '/index.html' : u.pathname)); if (!f.startsWith(path.join(root, 'site') + path.sep) || !fs.existsSync(f)) { s.statusCode = 404; return s.end(); } s.setHeader('Content-Type', type[f.split('.').pop()] || 'text/plain'); s.end(fs.readFileSync(f)); }).listen(port, () => console.log(`http://localhost:${port}/?teacher=1   passcode: ${c.DEMO_KEY}`));
