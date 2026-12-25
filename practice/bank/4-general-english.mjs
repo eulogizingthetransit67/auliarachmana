@@ -1,5 +1,8 @@
 import { Q, T } from './_helpers.mjs';
-export default { id: 'eng', name: 'General English', lang: 'en', note: 'High school, about CEFR A2–B2', topics: [
+import { more, grammarLessons, vocabLessons } from './_eng-more1.mjs';
+import { genre, argue, passages as P2 } from './_eng-more2.mjs';
+import { utbk, passages as P3 } from './_eng-more3.mjs';
+const S = { id: 'eng', name: 'General English', lang: 'en', note: 'High school, about CEFR A2–B2', topics: [
 
 { id: 'grammar', name: 'Grammar', lessons: [
 { id: 'tenses', name: 'Tenses', skills: {
@@ -103,3 +106,11 @@ passages: {
  hornbill: { title: 'Hornbills', text: `Hornbills are large birds found in the forests of Africa and Asia. They are easy to recognise by their long, curved bills. Many species also have a hard growth, called a casque, on top of the bill.\n\nHornbills eat mostly fruit. After eating, they fly long distances and drop the seeds far from the parent tree. For this reason, some scientists call them the farmers of the forest.\n\nTheir nesting habits are unusual. The female enters a hole in a living tree and closes the entrance with mud, leaving only a narrow opening. For weeks the male brings food to her and the chicks through this gap. This makes the family **vulnerable**: if the male is killed by hunters, the female and chicks may starve.` },
  river: { title: 'The Crocodile', text: `Dimas had never been fishing before, and he had not slept well. His cousins had told him stories about the river all evening.\n\nThe water was grey and still when Grandfather pushed the boat away from the bank. For an hour nothing happened. Then Dimas saw it: something long and dark, drifting slowly towards them.\n\n"Crocodile!" he shouted, and dropped his rod into the water.\n\nGrandfather did not even stand up. He reached out with his paddle and gently pushed the thing away. It rolled over and showed a row of pale mushrooms.\n\n"In fifty years," he said, "I have never seen a log bite anyone."\n\nDimas felt his face grow hot. Then he began to laugh, and he could not stop.` } }
 };
+
+// Added later. New questions always go to the END of a lesson, because question ids are positions.
+Object.assign(S.passages, P2, P3);
+for (const t of S.topics) for (const l of t.lessons) l.q.push(...(more[`${t.id}.${l.id}`] || []));
+S.topics.find(t => t.id === 'grammar').lessons.push(...grammarLessons);
+S.topics.find(t => t.id === 'vocab').lessons.push(...vocabLessons);
+S.topics.push(genre, argue, utbk);
+export default S;

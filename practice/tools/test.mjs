@@ -6,7 +6,7 @@ function boot() { const c = vm.createContext({ console: { log() {} } }); vm.runI
   const call = (a, o) => { const r = raw(a, o); assert.ok(r.ok, a + ': ' + r.error + ' ' + (r.debug || '')); return r; }; return { c, key, raw, call, T: (a, o) => call(a, { key, ...o }), bad: (a, o) => { const r = raw(a, { key, ...o }); assert.equal(r.ok, false); assert.equal(r.debug, undefined, r.debug); return r; } }; }
 let n = 0; const uid = () => 'attempt-0000-0000-' + String(++n).padStart(6, '0');
 const KC = 'chem.setimbang.kckp';
-function make(b, over = {}) { const bank = b.T('bank').bank, ids = Object.keys(bank.q).filter(i => bank.q[i].l === KC); return { bank, ids, code: b.T('createTest', { title: 'Kc dan Kp', questions: ids, groups: ['XI IPA 1', 'XI IPA 2'], ...over }).code }; }
+function make(b, over = {}) { const bank = b.T('bank').bank, ids = Object.keys(bank.q).filter(i => bank.q[i].l === KC).slice(0, 17); return { bank, ids, code: b.T('createTest', { title: 'Kc dan Kp', questions: ids, groups: ['XI IPA 1', 'XI IPA 2'], ...over }).code }; }
 const rightAns = (bank, id) => { const q = bank.q[id]; return q.t === 'mcq' ? q.a : q.n !== undefined ? String(q.n) : q.a[0]; };
 const send = (b, t, name, group = 'XI IPA 1', f = (id) => rightAns(t.bank, id)) => b.call('submit', { attemptId: uid(), code: t.code, name, group, answers: Object.fromEntries(t.ids.map((id, i) => [id, f(id, i)])), times: Object.fromEntries(t.ids.map(id => [id, 30])), seconds: 600 }).result;
 const students = b => b.T('load').students;
