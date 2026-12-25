@@ -3,5 +3,5 @@
 window.PRACTICE = {
   api: "",
   short: "",  // optional: a short link to the start page, such as "s.id/your-name"
-  tutor: "Aulia Rachman"
+  tutor: "Aman"
 };
