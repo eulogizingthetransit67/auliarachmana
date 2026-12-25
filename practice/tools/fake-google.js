@@ -13,7 +13,7 @@
     getRange: function (r, c, nr, nc) { return new Range(this, r, c, nr || 1, nc || 1); },
     getLastRow: function () { return this.d.v.length; }, getMaxRows: function () { return this.d.max; }, insertRowsAfter: function (a, n) { this.d.max += n; },
     getDataRange: function () { return new Range(this, 1, 1, Math.max(1, this.d.v.length), Math.max(1, ...this.d.v.map(r => r.length))); },
-    setFrozenRows: function () {}, deleteRow: function (r) { if (r > this.d.v.length) throw new Error('No row'); this.d.v.splice(r - 1, 1); var f = {}; Object.keys(this.d.fmt).forEach(k => { var p = k.split(':'), R = +p[1]; if (R === r - 1) return; f[p[0] + ':' + (R > r - 1 ? R - 1 : R)] = '@'; }); this.d.fmt = f; g.__changed && g.__changed(); }
+    setFrozenRows: function () {}, deleteRows: function (r, n) { if (n >= this.d.max - 1) throw new Error('It is not possible to delete all non-frozen rows.'); for (var i = n - 1; i >= 0; i--) this.deleteRow(r + i); }, deleteRow: function (r) { if (r > this.d.v.length) throw new Error('No row'); this.d.v.splice(r - 1, 1); this.d.max--; var f = {}; Object.keys(this.d.fmt).forEach(k => { var p = k.split(':'), R = +p[1]; if (R === r - 1) return; f[p[0] + ':' + (R > r - 1 ? R - 1 : R)] = '@'; }); this.d.fmt = f; g.__changed && g.__changed(); }
   };
   g.__store = { sheets: {}, props: {} };
   var ss = { getId: () => 'demo', getUrl: () => '', getSheetByName: n => g.__store.sheets[n] ? new Sheet(n, g.__store.sheets[n]) : null, insertSheet: n => { g.__store.sheets[n] = { v: [], fmt: {}, max: 1000 }; return new Sheet(n, g.__store.sheets[n]); } };

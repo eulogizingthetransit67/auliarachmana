@@ -54,6 +54,7 @@ Two results go to the same student when the name and the group both match. Capit
 | Two different Alifs are in one class | Open Alif, tick the tests that belong to the other one, press **Separate**, and give that student a name such as "Alif B". Ask them to type that name from then on. |
 | A test result should not count | Open the result and press **Remove this test**. |
 | A student has left | **Remove**. You can restore them, or delete them for good. |
+| You no longer need a class | On **Students**, press **Classes**, then **Remove** next to the class. Its students and results stay in your Sheet, and you can put it back or delete it for good. |
 
 ### Your Google Sheet
 

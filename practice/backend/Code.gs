@@ -53,7 +53,7 @@ function fail_(msg, code) { var e = new Error(msg); e.userMessage = msg; e.code 
 
 var PUBLIC = { test: getTest_, submit: submit_, result: getResult_ };
 var TEACHER = { login: function () { return {}; }, bank: function () { return { bank: BANK, own: true, pictures: true }; }, load: load_, createTest: createTest_, updateTest: updateTest_, attempt: teacherAttempt_, stats: stats_,
-  renameStudent: rename_, mergeStudents: merge_, splitStudent: split_, setStudentStatus: studentStatus_, deleteStudent: deleteStudent_, setAttemptStatus: attemptStatus_, gradeEssay: gradeEssay_, saveQuestion: saveQuestion_, setQuestionStatus: questionStatus_, pictures: function (req) { return { pictures: pictures_((req.ids || []).slice(0, 40).map(function (i) { return '[[pic:' + i; }).join()) }; }, savePicture: savePicture_, setShortLink: shortLink_ };
+  renameStudent: rename_, mergeStudents: merge_, splitStudent: split_, setStudentStatus: studentStatus_, deleteStudent: deleteStudent_, removeClass: removeClass_, restoreClass: restoreClass_, deleteClass: deleteClass_, setAttemptStatus: attemptStatus_, gradeEssay: gradeEssay_, saveQuestion: saveQuestion_, setQuestionStatus: questionStatus_, pictures: function (req) { return { pictures: pictures_((req.ids || []).slice(0, 40).map(function (i) { return '[[pic:' + i; }).join()) }; }, savePicture: savePicture_, setShortLink: shortLink_ };
 var POOL = { test: 1, submit: 1, result: 1, bank: 1, createTest: 1, attempt: 1, stats: 1, gradeEssay: 1, saveQuestion: 1, setQuestionStatus: 1 };   // requests that need the question pool
 var READS = { pictures: 1, login: 1, bank: 1, load: 1, attempt: 1, stats: 1 };
 
@@ -111,7 +111,11 @@ function write_(tab, row, objs) {
 }
 function append_(tab, objs) { write_(tab, ss_().getSheetByName(tab).getLastRow() + 1, objs); }
 function save_(tab, o) { write_(tab, o._row, [o]); }
-function remove_(tab, rowNumbers) { var sh = ss_().getSheetByName(tab); rowNumbers.sort(function (a, b) { return b - a; }).forEach(function (r) { sh.deleteRow(r); }); }
+function remove_(tab, rowNumbers) {                              // from the bottom up, neighbouring rows together
+  var sh = ss_().getSheetByName(tab), r = rowNumbers.slice().sort(function (a, b) { return b - a; });
+  if (r.length && sh.getMaxRows() - r.length < 3) sh.insertRowsAfter(sh.getMaxRows(), 20);   // Google refuses to delete the last empty row
+  for (var i = 0, n; i < r.length; i += n) { for (n = 1; r[i + n] === r[i] - n; n++); sh.deleteRows(r[i] - n + 1, n); }
+}
 function find_(list, key, val, what) { for (var i = 0; i < list.length; i++) if (list[i][key] === val) return list[i]; fail_('Could not find that ' + what + '.', 'missing'); }
 function setting_(key) { var r = rows_('Settings').filter(function (x) { return x.key === key; })[0]; return r ? r.value.trim() : ''; }
 function now_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm'); }
@@ -136,8 +140,9 @@ function studentFor_(typed, group, list) {
 
 /* ---------- Student side ---------- */
 function testView_(t) {
-  var o = parse_(t.options, {}), closed = t.status !== 'open' || (o.closes && new Date(o.closes).getTime() < Date.now());
-  return { code: t.code, title: t.title, groups: parse_(t.groups, []), options: o, closed: !!closed };
+  var o = parse_(t.options, {}), off = hidden_(), gs = parse_(t.groups, []).filter(function (g) { return off.indexOf(g) < 0; });
+  var closed = t.status !== 'open' || !gs.length || (o.closes && new Date(o.closes).getTime() < Date.now());
+  return { code: t.code, title: t.title, groups: gs, options: o, closed: !!closed };
 }
 function getTest_(req) {
   var t = find_(rows_('Tests'), 'code', String(req.code || '').toUpperCase().trim(), 'test. Check the link with your tutor');
@@ -164,8 +169,8 @@ function submit_(req) {
   return locked_(function () {
     var before = rows_('Attempts').filter(function (a) { return a.id === id; })[0];
     if (before) return { result: resultView_(before, false) };              // the same attempt sent twice is stored once
-    var t = find_(rows_('Tests'), 'code', String(req.code || '').toUpperCase(), 'test'), groups = parse_(t.groups, []), opt = parse_(t.options, {});
-    if (t.status !== 'open') fail_('This test is closed. Please tell your tutor.', 'closed');
+    var t = find_(rows_('Tests'), 'code', String(req.code || '').toUpperCase(), 'test'), all = parse_(t.groups, []), off = hidden_(), groups = all.filter(function (g) { return off.indexOf(g) < 0; }), opt = parse_(t.options, {});
+    if (t.status !== 'open' || !groups.length || (all.indexOf(req.group) > -1 && off.indexOf(req.group) > -1)) fail_('This test is closed. Please tell your tutor.', 'closed');
     if (opt.closes && Date.now() > new Date(opt.closes).getTime() + 3 * 3600e3) fail_('This test is closed. Please tell your tutor.', 'closed');  // people who started in time may finish
     var group = groups.length === 1 ? groups[0] : clean_(req.group, 60);
     if (groups.indexOf(group) < 0) fail_('Please choose your class.');
@@ -312,12 +317,13 @@ function feedback_(items, name, lang) {
 /* ---------- Teacher side ---------- */
 function load_() {
   return {
-    tests: rows_('Tests').filter(function (t) { return t.status !== 'deleted'; }).map(function (t) { var v = testView_(t); v.status = t.status; v.created = t.created; v.lessons = parse_(t.lessons, []); v.questions = parse_(t.questions, []); return v; }).reverse(),
+    tests: rows_('Tests').filter(function (t) { return t.status !== 'deleted'; }).map(function (t) { var v = testView_(t); v.status = t.status; v.created = t.created; v.off = parse_(t.groups, []).filter(function (g) { return v.groups.indexOf(g) < 0; }); v.lessons = parse_(t.lessons, []); v.questions = parse_(t.questions, []); return v; }).reverse(),
     students: rows_('Students').map(function (s) { return { id: s.id, name: s.name, group: s.group, aliases: parse_(s.aliases, []), status: s.status, created: s.created }; }),
     attempts: rows_('Attempts').map(function (a) {
       var toMark = parse_(a.detail, { items: [] }).items.filter(function (i) { return i.ok === null && i.a && !i.mark; }).length;
       return { id: a.id, code: a.code, title: a.title, studentId: a.studentId, typed: a.typedName, group: a.group, submitted: a.submitted, minutes: a.minutes, right: a.right, total: a.total, percent: a.percent, band: a.band, goodAt: a.goodAt, toImprove: a.toImprove, status: a.status, toMark: toMark };
     }).reverse(),
+    hidden: hidden_(),
     short: setting_('Short link'),
     sheetUrl: ss_().getUrl()
   };
@@ -334,7 +340,7 @@ function createTest_(req) {
   ids.forEach(function (id) { var l = BANK.q[id].l, s = l.split('.')[0]; if (lessons.indexOf(l) < 0) lessons.push(l); if (subjects.indexOf(s) < 0) subjects.push(s); });
   var groups = canonicalGroups_(groups_(req.groups));
   var t = { code: code_(rows_('Tests').map(function (x) { return x.code; })), title: title, subjects: BANK.subjects.filter(function (s) { return subjects.indexOf(s.id) > -1; }).map(function (s) { return s.name; }).join(', '), lessons: JSON.stringify(lessons), questions: JSON.stringify(ids), groups: JSON.stringify(groups), options: JSON.stringify(options_(req.options)), status: 'open', created: now_() };
-  append_('Tests', [t]);
+  append_('Tests', [t]); unhide_(groups);
   return { code: t.code };
 }
 // "xi ipa 1" typed later becomes the existing "XI IPA 1", so one class never splits in two.
@@ -347,7 +353,11 @@ function updateTest_(req) {
   var t = find_(rows_('Tests'), 'code', req.code, 'test');
   if (req.status && ['open', 'closed', 'deleted'].indexOf(req.status) > -1) t.status = req.status;
   if (req.title) t.title = clean_(req.title, 120) || t.title;
-  if (req.groups) t.groups = JSON.stringify(canonicalGroups_(groups_(req.groups)));
+  if (req.groups) {
+    var off = hidden_(), gs = canonicalGroups_(groups_(req.groups));
+    unhide_(gs);
+    t.groups = JSON.stringify(gs.concat(parse_(t.groups, []).filter(function (g) { return off.indexOf(g) > -1 && gs.indexOf(g) < 0; })));   // a removed class keeps its place, in case it comes back
+  }
   if (req.options) t.options = JSON.stringify(options_(req.options));
   save_('Tests', t);
   return {};
@@ -533,6 +543,33 @@ function shortLink_(req) {
   var r = rows_('Settings').filter(function (x) { return x.key === 'Short link'; })[0];
   if (r) { r.value = u; save_('Settings', r); } else append_('Settings', [{ key: 'Short link', value: u, note: 'A short link to the start page of your website. You can change it on the tutor page.' }]);
   return { short: u };
+}
+
+/* Classes. Removing one only hides it: tests, students and results stay in the Sheet until the tutor deletes it for good. */
+function hidden_() { return parse_(setting_('Removed classes'), []); }
+function setHidden_(list) {
+  var r = rows_('Settings').filter(function (x) { return x.key === 'Removed classes'; })[0], v = JSON.stringify(list);
+  if (r) { r.value = v; save_('Settings', r); } else append_('Settings', [{ key: 'Removed classes', value: v, note: 'Classes you removed on the tutor page. You can put them back there.' }]);
+}
+function unhide_(gs) { var off = hidden_(), left = off.filter(function (g) { return gs.indexOf(g) < 0; }); if (left.length !== off.length) setHidden_(left); }
+function removeClass_(req) {
+  var g = String(req.group || ''), off = hidden_();
+  if (!rows_('Tests').some(function (t) { return t.status !== 'deleted' && parse_(t.groups, []).indexOf(g) > -1; }) && !rows_('Students').some(function (s) { return s.group === g; })) fail_('Could not find that class.', 'missing');
+  if (off.indexOf(g) < 0) setHidden_(off.concat(g));
+  return {};
+}
+function restoreClass_(req) { unhide_([String(req.group || '')]); return {}; }
+function deleteClass_(req) {
+  var g = String(req.group || ''), its = function (r) { return r.group === g; }, row = function (r) { return r._row; };
+  if (hidden_().indexOf(g) < 0) fail_('Remove the class first.');
+  ['Responses', 'Attempts', 'Students'].forEach(function (tab) { remove_(tab, rows_(tab).filter(its).map(row)); });
+  rows_('Tests').forEach(function (t) {
+    var gs = parse_(t.groups, []); if (gs.indexOf(g) < 0) return;
+    gs = gs.filter(function (x) { return x !== g; }); t.groups = JSON.stringify(gs); if (!gs.length) t.status = 'deleted';
+    save_('Tests', t);
+  });
+  unhide_([g]);                                                    // last, so a deletion that was cut short can be run again
+  return {};
 }
 
 /* Student records: rename, merge, separate, remove, restore, delete */
