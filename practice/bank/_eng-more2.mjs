@@ -1,7 +1,7 @@
 // General English: text types (school genres) and argument. All passages are original.
 import { Q, T, N } from './_helpers.mjs';
 
-export const genre = { id: 'genre', name: 'Text types', level: 'School English, Grades 10–12', lessons: [
+export const genre = { id: 'genre', name: 'Text types', lessons: [
 { id: 'desc', name: 'Descriptive and report texts', skills: {
   struct: ['knowing the structure of descriptive and report texts', 'Descriptive: identification + description of one subject. Report: general classification + description of a whole class.'],
   lang: ['knowing the language of descriptive texts', 'Present simple for what is true now; past simple only for history. Look for adjectives and details of the senses.'],
@@ -15,22 +15,43 @@ export const genre = { id: 'genre', name: 'Text types', level: 'School English, 
   Q('lang', 'A student writing a descriptive text about a lake has listed bus times and ticket prices. What should they do?', ['Replace them with details of the water, the shore and the atmosphere', ['Add more schedules so that the text is complete','That would make it a travel plan.'], 'Rewrite the whole list in the past tense, from first to last', 'Add steps for booking a hotel'], 'A descriptive text helps readers to picture the place.'),
   Q('read', 'What is the function of sentences (2) and (3) in this text?\n\n(1) Bu Ratih is the librarian at our school. (2) She is small and quick, with silver glasses on a red cord. (3) When a student asks for a book, she closes her eyes, thinks, and walks straight to the shelf.', ['To describe how she looks and behaves', ['To introduce her name and job','Sentence (1) does this.'], 'To argue that libraries are important', 'To tell the story of her career'], 'They give physical details and habits: the description.', { d: 2 }),
  ] },
-{ id: 'recount', name: 'Recount, narrative and biography', skills: {
+{ id: 'recount', name: 'Recount and narrative texts', skills: {
   struct: ['knowing the structure of recounts and narratives', 'Recount: orientation – events – reorientation. Narrative adds a complication and a resolution.'],
-  read: ['understanding events, causes and messages', 'Make a quick timeline. Then ask: what caused this, and what did the person learn?'],
-  plot: ['recognising plot order', 'Words such as "years earlier" or "back then" signal a flashback. If the story then returns to now, the plot is mixed.'] },
+  read: ['understanding events, causes and messages', 'Make a quick timeline. Then ask: what caused this, and what did the person learn?'] },
  q: [
   Q('struct', 'What is the usual structure of a recount text?', ['Orientation, events, reorientation', ['Thesis, arguments, recommendation','That is a hortatory exposition.'], 'Goal, materials, steps', 'General statement, explanation'], 'A recount sets the scene, tells what happened, and closes.'),
   Q('struct', 'Which words are most typical of a recount?', ['first, after that, finally', ['therefore, however, moreover','These connect arguments.'], 'should, must, ought to', 'if, unless, otherwise'], 'Time connectives show the order of events.'),
   Q('read', 'Why did Maya miss the ferry?', ['She lost track of time while drawing.', ['The ferry left earlier than usual.','It left at half past five, as it always did.'], 'She went to the wrong harbour.', 'The ticket office was closed.'], 'She looked up when it was already ten to six.', { p: 'ferry' }),
   Q('read', 'Which detail best shows that Maya learned from her mistake?', ['She sets an alarm before she opens her sketchbook.', 'She sat on the harbour wall.', ['She telephoned her father.','This happens the same evening, before any change of habit.'], 'She went to the island every Saturday to draw.'], 'Changing a habit is evidence of learning.', { p: 'ferry', d: 2 }),
   Q('read', 'Who shows the same lesson as the story?', ['Tono, who now uses a timer after missing two classes', ['Bayu, who stopped drawing because he was late once','Maya did not give up her hobby.'], 'Dewi, who bought a cheaper phone', 'Rio, who is afraid of the sea'], 'The lesson: enjoy what you love, but watch the time.', { p: 'ferry', d: 2 }),
+  Q('struct', 'Which part of a narrative presents the problem that the characters must face?', ['The complication', ['The orientation','This part introduces the characters, place and time.'], 'The resolution', 'The title'], 'Orientation – complication – resolution.'),
+  Q('struct', 'Which sentence is most likely the orientation of a recount?', ['Last July, my cousins and I spent three days in Dieng.', ['In the end, we were tired but very happy.','This closes the story: it is the reorientation.'], 'After that, we climbed the hill in the dark.', 'Bring a jacket if you want to visit Dieng.'], 'It tells us who, when and where.'),
+  Q('read', 'What caused Maya to be alone on the harbour wall that evening?', ['She did not check the time.', ['Her father forgot to meet her.','He arranged for a fisherman to bring her home.'], 'The fisherman refused to help her.', 'The weather was too bad for the ferry.'], 'She was drawing and looked up too late.', { p: 'ferry' }),
+ ] },
+{ id: 'bio', name: 'Biography (Adv.)', skills: {
+  struct: ['knowing the structure of a biography', 'Orientation (who, when, where) – important events in time order – reorientation (why the person is remembered).'],
+  read: ['understanding a biography', 'Mark every date. Most questions ask what happened, in what order, and why it mattered.'] },
+ q: [
   Q('read', 'What did Rohana Kudus start in 1912?', ['A newspaper for women', ['A craft school','That was in 1911.'], 'A hospital', 'A political party'], 'The third paragraph says that she started *Soenting Melajoe* in 1912.', { p: 'rohana' }),
   Q('read', 'How did Rohana learn to read, according to the text?', ['She was taught at home by her father.', ['She studied at a Dutch school.','The text says that she never went to school.'], 'She learned from her students.', 'She taught herself from newspapers after her marriage.'], 'First paragraph: her father taught her.', { p: 'rohana' }),
   Q('struct', 'Which part of the text is the reorientation?', ['The last paragraph, which tells how she is remembered', 'The first sentence, which gives her date of birth', ['The second paragraph, which describes the craft school','That is one of the main events.'], 'The third paragraph, which describes the newspaper'], 'A biography usually ends by summing up the person\'s importance.', { p: 'rohana', d: 2 }),
+  Q('struct', 'How are the events in the text arranged?', ['In time order, from birth to after death', ['From the most recent event to the earliest','The dates go forward: 1884, 1911, 1912, 1972, 2019.'], 'By place, from Sumatra to Jakarta to Europe', 'By importance, with no dates'], 'Biographies usually follow time order.', { p: 'rohana' }),
+  Q('read', 'What can be inferred about Rohana from her school and her newspaper?', ['She wanted women to have knowledge and a voice.', ['She wanted to become rich as quickly as possible.','The text speaks of teaching and writing, not of wealth.'], 'She disliked living in West Sumatra.', 'She preferred making crafts to reading.'], 'The school taught reading and money; the newspaper carried women\'s own writing.', { p: 'rohana', d: 2 }),
+  Q('read', 'About how many years after her death did Rohana become a national hero?', ['47', ['108','That counts from the start of her school in 1911.'], '37', '88'], '2019 − 1972 = 47.', { p: 'rohana', d: 2 }),
+  Q('struct', 'Which sentence would fit best in a biography?', ['In 1920 she moved to Medan, where she taught at a school.', ['You should visit her house if you go to Medan.','This gives advice to a tourist.'], 'First, cut the cloth into four equal parts.', 'A school is a place where people learn.'], 'A dated event in the life of one person.'),
+ ] },
+{ id: 'plot', name: 'Plot and setting in narratives (Adv.)', skills: {
+  plot: ['recognising plot order', 'Words such as "years earlier" or "back then" signal a flashback. If the story then returns to now, the plot is mixed.'],
+  setting: ['describing the setting', 'Place and time are the physical setting. Customs, beliefs and rules between people are the social setting.'],
+  read: ['understanding meaning in a story', 'Ask what the character learns, and which sentence shows it.'] },
+ q: [
   Q('plot', 'Which plot structure does the story use?', ['Mixed: it moves back to the past and then returns to the present', ['Progressive: every event is told in time order','Paragraph 2 goes back to when Wira was eight.'], 'Regressive: it only moves backwards', 'Circular: it ends in the same way as it begins'], '"Years earlier" opens the flashback and "Now" ends it.', { p: 'kite', d: 2 }),
   Q('plot', 'Which phrase begins the flashback?', ['"Years earlier, when he was eight"', '"On the morning of the festival"', ['"Now, with the string in his hand"','This brings us back to the present.'], '"by noon"'], 'It moves the story to an earlier time.', { p: 'kite' }),
   Q('read', '"Patience is the longest string," Grandfather used to say. What did he mean?', ['Waiting calmly helps you to succeed.', ['Long strings are the strongest.','It is a metaphor, not advice about string.'], 'Kites should be flown very high.', 'Children should not fly kites.'], 'He says it when Wira wants to hurry; the saying is about patience.', { p: 'kite', d: 2 }),
+  Q('plot', '"She woke up at five, missed the bus at six, and by seven she was walking through the rain." Which plot order is this?', ['Progressive', ['Regressive','The times move forward, from five to seven.'], 'Mixed', 'There is no order'], 'The events are told as they happen in time.'),
+  Q('plot', 'A story begins at a wedding. It then tells what happened a week before, then a year before, and ends on the day when the couple first met. Which plot order is this?', ['Regressive', ['Progressive','The story moves away from the present, not towards it.'], 'Mixed', 'Circular'], 'Each step goes further back in time.', { d: 2 }),
+  Q('plot', 'An old captain looks at a photograph and says, "It all began in 1970." The story then follows him from 1970 until today. What is the first scene for?', ['It frames the story and opens a look back.', ['It gives the ending of a different story.','The same man and the same memory continue.'], 'It shows that the story has no main character.', 'It explains how the photograph was made.'], 'The present scene leads into the past, which is then told in time order.', { d: 3 }),
+  Q('setting', 'Which detail belongs to the social setting of a story?', ['Children never sit down before their grandparents do.', ['The house stands beside a wide river.','This is the physical setting.'], 'It is a cold night in December.', 'The road is covered with stones.'], 'It describes a custom between people.', { d: 2 }),
  ] },
 { id: 'explain', name: 'Explanation texts', skills: {
   read: ['following a process', 'Draw arrows between the steps: what causes what?'],
@@ -46,7 +67,7 @@ export const genre = { id: 'genre', name: 'Text types', level: 'School English, 
   Q('apply', 'A fisherman wants the wind to push his boat out to sea. According to the text, when should he leave?', ['Late at night', ['In the early afternoon','At that time the wind blows from the sea to the land.'], 'At midday', 'At any time of day'], 'At night the breeze blows from the land to the sea.', { p: 'breeze', d: 2 }),
   Q('read', 'The word "reverses" in the second paragraph is closest in meaning to …', ['turns the other way round', 'stops completely', ['becomes much stronger','The text says that this breeze is usually weaker.'], 'repeats itself'], 'At night the same process works in the opposite direction.', { p: 'breeze' }),
  ] },
-{ id: 'expo', name: 'Analytical and hortatory exposition', skills: {
+{ id: 'expo', name: 'Analytical and hortatory exposition (Adv.)', skills: {
   struct: ['telling analytical and hortatory exposition apart', 'Both start with a thesis and arguments. Analytical ends by restating it; hortatory ends by telling people what to do.'],
   read: ['identifying the thesis, arguments and recommendation', 'Thesis = the general position. Recommendation = who should do what.'],
   lang: ['knowing the language of exposition', 'Look for connectors (first, moreover, therefore), present simple and formal, objective words.'] },
@@ -60,7 +81,7 @@ export const genre = { id: 'genre', name: 'Text types', level: 'School English, 
   Q('lang', 'In the text, the word "Moreover" is used to …', ['add another argument', ['show a contrast','For that, the writer would use "however".'], 'give an example', 'show a time order'], '"Moreover" introduces an additional point.', { p: 'lights' }),
   Q('lang', 'Which sentence suits an exposition text best?', ['Regular exercise improves concentration.', ['OMG, exercise is the best thing ever!','This is too informal.'], 'Last week I went running with Dad.', 'Put on your shoes and tie the laces.'], 'It is formal, general and in the present simple.'),
  ] },
-{ id: 'discuss', name: 'Discussion texts', skills: {
+{ id: 'discuss', name: 'Discussion texts (Adv.)', skills: {
   struct: ['knowing the structure of discussion texts', 'Issue – arguments for – arguments against – conclusion or recommendation.'],
   read: ['sorting arguments for and against', 'Mark each argument + or −. Connectors like "on the other hand" show where the side changes.'] },
  q: [
@@ -72,30 +93,69 @@ export const genre = { id: 'genre', name: 'Text types', level: 'School English, 
   Q('read', 'What is the writer\'s attitude in the text?', ['Balanced', ['Angry','The language is calm and presents both sides.'], 'Amused', 'Indifferent'], 'The writer gives both sides equal space.', { p: 'canteen', d: 2 }),
   Q('struct', 'Which phrase usually shows that the writer is moving to the other side of the argument?', ['On the other hand', ['In addition','This adds a point to the same side.'], 'For example', 'As a result'], 'It introduces a contrasting view.'),
  ] },
-{ id: 'func', name: 'Short functional texts, reviews, poems and captions', skills: {
+{ id: 'func', name: 'Brochures, forms and banners', skills: {
   purpose: ['finding the purpose of a short text', 'Ask: who wrote it, for whom, and what should the reader do next?'],
-  detail: ['using details from a short text', 'Check times, conditions and numbers twice, especially when you have to add them.'],
-  figure: ['understanding proverbs, poems and riddles', 'The words are rarely literal. Ask what situation in life they could describe.'],
-  caption: ['writing effective captions', 'Short, clear, one or two relevant hashtags, and a call to action.'] },
+  detail: ['using details from a short text', 'Check times, conditions and numbers twice, especially when you have to add them.'] },
  q: [
   Q('purpose', 'A banner at the school gate says: "STOP BULLYING! Be a friend, not a bully." What is its purpose?', ['To persuade students to treat each other well', ['To announce a competition','No event is mentioned.'], 'To describe a certain type of student', 'To sell a product'], 'The commands "Stop" and "Be" try to change behaviour.'),
   Q('detail', 'A bank form asks for: *Full name, Place and date of birth, Occupation, Initial deposit (minimum Rp100,000)*. What does "initial deposit" mean?', ['The first amount of money you put in', ['The fee for closing the account','"Initial" means first.'], 'The interest you receive each year', 'The signature with your first letters'], 'initial = first; deposit = money put into an account.'),
   Q('purpose', 'What is the purpose of the brochure?', ['To attract visitors to a camp', ['To warn people about dangers in the forest','The text only gives attractive features.'], 'To teach readers how to build a tent', 'To report on last year\'s camp'], 'It lists features and gives a booking contact.', { p: 'camp' }),
   Q('detail', 'A family of four, two adults and two children aged 9 and 13, wants to stay one night. How much will they pay?', ['Rp850,000', ['Rp700,000','Only children under 12 pay the lower price; one child is 13.'], 'Rp1,000,000', 'Rp550,000'], 'Three people at Rp250,000 and one child under 12 at Rp100,000: 750,000 + 100,000 = 850,000.', { p: 'camp', d: 2 }),
-  Q('figure', '"Rowing together makes the river shorter." What does this saying mean?', ['Work feels easier when people cooperate.', ['Rivers change their length over time.','A saying is not meant literally.'], 'Boats are faster than cars.', 'It is dangerous to travel alone.'], 'Doing something as a team makes a hard task seem smaller.'),
-  Q('figure', 'I have hands but cannot clap.\nI have a face but cannot smile.\nI run all day but never leave the wall.\n\n**What am I?**', ['A clock', 'A mirror', ['A statue','A statue does not run.'], 'A teacher'], 'A clock has hands and a face, and it "runs".'),
-  Q('figure', 'What is the message of the poem?', ['Every day is a new chance.', ['Mornings are too cold.','The poet welcomes the morning.'], 'It is better to sleep late.', 'The past cannot be forgiven.'], 'The new page and the clean window stand for a fresh start.', { p: 'poem' }),
-  Q('purpose', 'What is the main purpose of the review?', ['To judge the film and help readers decide', ['To tell the whole story, including the ending','The reviewer does not give the ending away.'], 'To advertise a cinema', 'To explain how films are made'], 'A review evaluates and recommends.', { p: 'film' }),
-  Q('detail', 'What does the reviewer criticise?', ['The slow beginning', ['The acting','It is called "warm and convincing".'], 'The music', 'The pictures of the desert'], '"The first half hour is slow."', { p: 'film' }),
-  Q('detail', 'The screening on Rina\'s ticket starts at 4.15 p.m. With the advertisements mentioned in the review, when will the film end?', ['6.20 p.m.', ['6.05 p.m.','Add the 15 minutes of advertisements as well.'], '6.35 p.m.', '5.50 p.m.'], '4.15 + 15 minutes + 1 hour 50 minutes = 6.20.', { p: 'film', d: 2 }),
+  Q('detail', 'Today is Wednesday. According to the brochure, what is the earliest day you can stay if you book today?', ['Saturday', ['Friday','That is only two days after Wednesday.'], 'Thursday', 'Sunday'], '"At least three days before": Wednesday + 3 = Saturday.', { p: 'camp', d: 2 }),
+  Q('purpose', 'What does the advertisement invite students to do?', ['Take part in a speech contest', ['Watch a professional speaker','Students are asked to register and speak.'], 'Join an English course', 'Vote for the best teacher'], 'It gives the theme, the rules and how to register.', { p: 'contest' }),
+  Q('detail', 'Which speech follows the rules of the contest?', ['A five-minute speech about a river clean-up', ['A nine-minute speech about recycling','The limit is six minutes.'], 'A four-minute speech about a football star', 'A two-minute speech about saving water'], 'It must last four to six minutes and be about the environment.', { p: 'contest', d: 2 }),
+  Q('detail', 'What must a student do before 10 October?', ['Send the form to the English club', ['Pay Rp50,000','The contest is free.'], 'Hand in a video of the speech', 'Choose a judge'], '"Send the form … before 10 October."', { p: 'contest' }),
+ ] },
+{ id: 'caption', name: 'Social media captions', skills: {
+  caption: ['writing effective captions', 'Short, clear, one or two relevant hashtags, and a call to action.'],
+  read: ['understanding captions', 'Separate the information (what, when, where) from the invitation (what the reader should do).'] },
+ q: [
   Q('caption', 'Which part of a caption is the call to action?', ['"Tag a friend who would love this!"', ['"#CleanBeach"','That is a hashtag.'], '"Forty volunteers came."', '"What a morning!"'], 'It tells the audience to do something.'),
   Q('caption', 'Which change would make this caption better for students?\n\n*"Dear all students, we would like to inform you that the school will hold an Art Fair on Saturday at 9 a.m. in the hall and that all students are invited."*', ['Shorten it and end with a question to the reader', ['Make it longer and more formal','Long formal captions are easy to skip.'], 'Remove the date, the time and the place of the fair', 'Add twenty popular hashtags'], 'Key details and a question invite people to read and reply.'),
   Q('caption', 'Which practice should you avoid in a caption?', ['Promising a prize that does not exist', 'Checking the spelling before posting', 'Using one hashtag about the event', 'Asking followers for their opinion'], 'False promises damage trust.'),
+  Q('caption', 'You are posting a photo of your school\'s tree-planting day. Which hashtag is the most useful?', ['#TreePlantingDay', ['#FollowMe','It says nothing about the event.'], '#MondayLunch', '#A'], 'A good hashtag helps interested people to find the post.'),
+  Q('caption', 'Which first line would best catch the attention of students?', ['Can one plastic bottle live longer than you?', ['This caption is about plastic bottles.','It is clear, but it gives no reason to read on.'], 'Good afternoon to all readers of this page.', 'The following is some information.'], 'A surprising question makes people curious.'),
+  Q('read', '"Our bake sale starts at 9 on Saturday in the hall! Come early: last year everything was gone by 10. 🍪" Why does the writer mention last year?', ['To encourage people to come on time', ['To complain about last year\'s sale','The tone is cheerful, not unhappy.'], 'To say that the sale lasts one hour', 'To apologise for a mistake'], 'If the food sells out quickly, coming early is a good idea.'),
+  Q('read', '"Swipe to see the hall before and after! Which corner is your favourite?" What kind of post is this most likely?', ['Several photos of a room that was redecorated', ['A map of the school','"Before and after" shows a change.'], 'A video of a football match', 'A list of exam dates'], '"Swipe" tells us there are several pictures, and "before and after" shows a change.', { d: 2 }),
+ ] },
+{ id: 'poem', name: 'Poems', skills: {
+  mean: ['understanding the message of a poem', 'Say what happens in the poem first. Then ask what situation in life it could describe.'],
+  device: ['recognising images and figures of speech', 'Simile uses like or as. Personification gives human actions to things.'] },
+ q: [
+  Q('mean', 'What is the message of the poem?', ['Every day is a new chance.', ['Mornings are too cold.','The poet welcomes the morning.'], 'It is better to sleep late.', 'The past cannot be forgiven.'], 'The new page and the clean window stand for a fresh start.', { p: 'poem' }),
+  Q('device', '"Yesterday has shut its book" is an example of …', ['personification', ['simile','A simile needs "like" or "as".'], 'rhyme', 'exaggeration'], 'Yesterday does something that only a person can do.', { p: 'poem' }),
+  Q('mean', 'What does "a blank white page" stand for?', ['A day that has not been lived yet', ['A homework book','It is an image for the new day.'], 'A window that was cleaned', 'A letter from a friend'], 'Nothing has been written on the new day yet.', { p: 'poem' }),
+  Q('mean', 'What is the poem mainly about?', ['Missing someone who has left home', ['Repairing old furniture','The chair matters because of the person who used it.'], 'Cooking for a large family', 'Being afraid of the dark'], 'The empty chair and the extra cup show that somebody is missed.', { p: 'poem2' }),
+  Q('device', 'Which line contains a simile?', ['"The evening folds up like a letter"', ['"I still put out two cups for tea"','This is a plain statement of what the speaker does.'], '"The chair remembers how you sat"', '"and one of them stays full for me"'], '"Like" compares the evening to a letter.', { p: 'poem2' }),
+  Q('mean', 'Why does one cup stay full?', ['The person it is for is not there.', ['The speaker does not like tea.','The speaker makes tea for two.'], 'The tea is too hot to drink.', 'The cup is broken.'], 'The speaker still sets out a cup for the one who left.', { p: 'poem2', d: 2 }),
+ ] },
+{ id: 'riddle', name: 'Proverbs and riddles', skills: {
+  prov: ['understanding proverbs', 'The words are rarely literal. Ask what advice they give for daily life.'],
+  riddle: ['solving riddles', 'Riddles use words with two meanings. Try the other meaning of each important word.'] },
+ q: [
+  Q('prov', '"Rowing together makes the river shorter." What does this saying mean?', ['Work feels easier when people cooperate.', ['Rivers change their length over time.','A saying is not meant literally.'], 'Boats are faster than cars.', 'It is dangerous to travel alone.'], 'Doing something as a team makes a hard task seem smaller.'),
+  Q('riddle', 'I have hands but cannot clap.\nI have a face but cannot smile.\nI run all day but never leave the wall.\n\n**What am I?**', ['A clock', 'A mirror', ['A statue','A statue does not run.'], 'A teacher'], 'A clock has hands and a face, and it "runs".'),
+  Q('prov', '"Don\'t judge a book by its cover" means that you should …', ['not form an opinion from appearance alone', ['read a book before you buy it','The proverb is about people and things in general.'], 'choose books with attractive covers', 'cover your books carefully to protect them'], 'What is outside may not show what is inside.'),
+  Q('prov', 'Sari started saving Rp5,000 a day. After a year she could buy a bicycle. Which proverb fits?', ['Little by little, the bird builds its nest.', ['Too many cooks spoil the broth.','That is about too many people doing one job.'], 'The early bird catches the worm.', 'Out of sight, out of mind.'], 'Small steps lead to a big result.', { d: 2 }),
+  Q('prov', '"Too many cooks spoil the broth." In which situation is this good advice?', ['Nine people are all trying to edit one poster.', ['One person has to clean the whole hall.','Here more people would help.'], 'A chef is learning to make soup.', 'Two friends are sharing one lunch at the school canteen.'], 'When too many people control one task, the result gets worse.', { d: 2 }),
+  Q('riddle', 'I have many keys but cannot open a door. I have a space but no room.\n\n**What am I?**', ['A keyboard', ['A piano','A piano has keys, but no "space".'], 'A house', 'A map'], '"Keys" and "space" are parts of a keyboard.'),
+  Q('riddle', 'The more you take, the more you leave behind.\n\n**What are they?**', ['Footsteps', ['Photographs','You do not leave photographs behind when you take them.'], 'Coins', 'Medicines'], 'When you take steps, you leave footprints behind.', { d: 2 }),
+ ] },
+{ id: 'review', name: 'Film reviews', skills: {
+  eval: ['recognising evaluation', 'Look for judging words (breathtaking, slow, convincing) and for the final recommendation.'],
+  detail: ['using details from a review', 'Find the sentence about that part of the film and check the numbers.'] },
+ q: [
+  Q('eval', 'What is the main purpose of the review?', ['To judge the film and help readers decide', ['To tell the whole story, including the ending','The reviewer does not give the ending away.'], 'To advertise a cinema', 'To explain how films are made'], 'A review evaluates and recommends.', { p: 'film' }),
+  Q('detail', 'What does the reviewer criticise?', ['The slow beginning', ['The acting','It is called "warm and convincing".'], 'The music', 'The pictures of the desert'], '"The first half hour is slow."', { p: 'film' }),
+  Q('detail', 'The screening on Rina\'s ticket starts at 4.15 p.m. With the advertisements mentioned in the review, when will the film end?', ['6.20 p.m.', ['6.05 p.m.','Add the 15 minutes of advertisements as well.'], '6.35 p.m.', '5.50 p.m.'], '4.15 + 15 minutes + 1 hour 50 minutes = 6.20.', { p: 'film', d: 2 }),
+  Q('eval', 'The word "breathtaking" shows that the reviewer finds the pictures …', ['extremely beautiful', ['frightening','The sentence praises the film.'], 'tiring to watch', 'too fast'], 'It is a strong word of praise.', { p: 'film' }),
+  Q('eval', 'Which phrase in the review moves from praise to criticism?', ['"On the other hand"', ['"In spite of its slow start"','This moves the other way, from criticism to a recommendation.'], '"so the silence"', '"before it begins"'], 'It introduces the slow beginning and the villain.', { p: 'film', d: 2 }),
+  Q('detail', 'For whom does the reviewer recommend the film?', ['People over ten who like journeys', ['Children under ten','The review says "anyone over ten".'], 'Only people who have lived in a desert', 'Nobody, because it is too slow'], 'Last sentence.', { p: 'film' }),
  ] },
 ] };
 
-export const argue = { id: 'argue', name: 'Argument, tone and values', level: 'School English, Grades 11–12', lessons: [
-{ id: 'claim', name: 'Claims, evidence and counterarguments', skills: {
+export const argue = { id: 'argue', name: 'Argument, tone and values', lessons: [
+{ id: 'claim', name: 'Claims, evidence and counterarguments (Adv.)', skills: {
   claim: ['finding the main claim', 'The claim is what the writer wants you to accept. Reasons and data support it.'],
   evid: ['recognising evidence', 'Evidence can be checked: numbers, studies, records. "Should" and "best" show opinion.'],
   counter: ['handling counterarguments', 'To weaken an argument, attack the link between its reason and its claim.'] },
@@ -110,7 +170,7 @@ export const argue = { id: 'argue', name: 'Argument, tone and values', level: 'S
   Q('evid', 'Which statement is a fact rather than an opinion?', ['The survey asked 250 students about their sleep.', 'School should start later.', 'A later start is the fairest solution for everybody.', ['The problem is easy to solve.','"Easy" is a judgement.']], 'The number of students can be checked.'),
   Q('counter', '"Either we protect the forest or we have jobs." What is wrong with this argument?', ['It gives only two choices when others exist.', ['It uses too many numbers.','There are no numbers in it.'], 'It attacks a person.', 'It repeats the same idea twice in other words.'], 'This is a false dilemma: both may be possible.', { d: 3 }),
  ] },
-{ id: 'tone', name: 'Tone and persuasive appeals', skills: {
+{ id: 'tone', name: 'Tone and persuasive appeals (Adv.)', skills: {
   appeal: ['recognising ethos, pathos and logos', 'Ethos = trust in the speaker. Pathos = feelings. Logos = logic and numbers.'],
   tone: ['recognising tone', 'Underline the strongest adjectives and verbs. Would you say them calmly, angrily or jokingly?'] },
  q: [
@@ -123,7 +183,7 @@ export const argue = { id: 'argue', name: 'Argument, tone and values', level: 'S
   Q('tone', 'Which paragraph is the most objective?', ['The first', ['The second','It is full of irony.'], 'The third', 'All are equally objective'], 'It only reports what was changed, when and by how much.', { p: 'parking' }),
   Q('tone', 'Which statement about tone is correct?', ['A subjective text can still contain facts.', ['A text can have only one tone.','Different paragraphs may sound different.'], 'An objective text never uses numbers.', 'Tone depends only on the title.'], 'Writers often mix facts with loaded words.', { d: 2 }),
  ] },
-{ id: 'values', name: 'Identity, values and dilemmas', skills: {
+{ id: 'values', name: 'Identity, values and dilemmas (Adv.)', skills: {
   nature: ['telling nature and nurture apart', 'Nature = inherited (height, eye colour). Nurture = learned from people and places (language, habits).'],
   value: ['identifying values in conflict', 'Finish the sentence for each choice: "If they do this, they protect …". The two endings are the values.'],
   policy: ['weighing the effects of a policy', 'List everyone affected. For each one ask what they gain and what they lose.'] },
@@ -150,6 +210,8 @@ lights: { title: 'Switch Them Off', text: `Our school wastes a great deal of ele
 canteen: { title: 'Should Our Canteen Go Cashless?', text: `Our canteen may soon stop accepting cash. Students would pay with a card or a phone. Not everyone agrees that this is a good idea.\n\nSupporters say that queues would move faster, because sellers would not have to look for small change. Payments are also recorded, so parents can see how much is spent, and nobody can lose a banknote on the way to school.\n\nOn the other hand, some families have no bank account, and not every student owns a phone. These students would be left out. Others worry that money you cannot see is easier to spend. Finally, when the network fails, nobody can buy lunch at all.\n\nIn conclusion, cashless payment is convenient, but it should not be the only choice. The canteen could accept cards and phones while keeping one counter open for cash.` },
 camp: { title: 'Brochure: Rimba Hijau Camp', text: `**Wake up to birdsong at Rimba Hijau Camp!**\n\n• Guided forest walk every morning at 6.30\n• Fresh meals from our own garden\n• Tents, mattresses and blankets included\n\nOne night: Rp250,000 per person. Children under 12: Rp100,000.\n\nBook at least three days before you come. Groups of ten or more receive one free guide for the evening walk.` },
 poem: { title: 'Poem: First Light', text: `The night has folded up its dark,\nthe window wears a clean new square.\nYesterday has shut its book;\na blank white page is waiting there.\n\nI take my pencil and my bread,\nI tie my shoes, I find the door.\nWhatever I got wrong last time,\nthe sun has come to ask once more.` },
+contest: { title: 'Advertisement: Speech Contest', text: `**SPEAK UP FOR THE EARTH!**\nEnglish Speech Contest, Saturday 21 October, 9 a.m., School Hall\n\n• Open to all students, free of charge\n• Your speech must be about the environment\n• Four to six minutes, no slides\n\nSend the form to the English club before 10 October. The three best speakers will win books and a certificate.` },
+poem2: { title: 'Poem: Two Cups', text: `The chair remembers how you sat,\nthe door still listens for your key.\nI still put out two cups for tea,\nand one of them stays full for me.\n\nThe evening folds up like a letter\nwith no address and nowhere to go.\nThe house is tidy, warm and quiet;\nit was much louder, long ago.` },
 film: { title: 'Film review: The Salt Road', text: `*The Salt Road* follows Sefa, a girl of thirteen who crosses a desert with her uncle's camels after he falls ill. She has six days, very little water and a map that may be wrong.\n\nThe pictures of the desert are breathtaking, and the young lead actress gives a warm and convincing performance. The music is used carefully, so the silence of the landscape feels real. On the other hand, the first half hour is slow, and one of the villains is hard to believe.\n\nThe film lasts one hour and fifty minutes, and most cinemas show about fifteen minutes of advertisements before it begins. In spite of its slow start, I recommend it to anyone over ten who enjoys a good journey.` },
 repair: { title: 'A Day for Mending', text: `When a fan stops turning or a bag loses its strap, most of us throw it away. The habit is expensive, and it fills our rivers and landfills. Every school should therefore hold a repair day once a month.\n\nOn a repair day, students bring broken things and mend them with the help of parents and local workers. The results are real. At three pilot schools, 212 of 300 items were repaired in one term, from umbrellas to radios. Students also learned to use tools safely and to ask older people for advice.\n\nSome teachers say that the timetable is already full, and that repair days take time from lessons. Time is indeed limited. But mending a lamp is a lesson: it uses the same circuits that students draw in physics, and this time the circuit has to work. A school that teaches repair is not losing an afternoon. It is using one well.` },
 songs: { title: 'Who Owns a Song?', text: `When you play a song, you probably think of the singer. Yet in many contracts the recording belongs to a company, sometimes for ever. This should change: the people who write and perform songs should keep the rights to their recordings.\n\nThe rights decide who earns money each time a song is streamed or used in a film. They also decide who can say no. A singer who wrote a song about her mother may hear it in an advertisement for soap, and she may have no power to stop it.\n\nCompanies answer that they take a financial risk. For every success, they pay to record and promote many unknown artists who never earn the money back. The risk is real. However, it can be shared in a fairer way, for example with contracts that give the company part of the income for ten years and then return the recording to the artist.` },
