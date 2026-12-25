@@ -1,8 +1,9 @@
 import { Q } from './_helpers.mjs';
+import more from './_sat-rw-more.mjs';
 const tr = 'Which choice completes the text with the most logical transition?', wic = 'Which choice completes the text with the most logical and precise word or phrase?', std = 'Which choice completes the text so that it conforms to the conventions of Standard English?';
 const P = (text, ask) => text + '\n\n**' + ask + '**';
 
-export default { id: 'satrw', name: 'SAT Reading and Writing', lang: 'en', note: 'Digital SAT, all four Reading and Writing domains', topics: [
+const S = { id: 'satrw', name: 'SAT Reading and Writing', lang: 'en', note: 'Digital SAT, all four Reading and Writing domains', topics: [
 
 { id: 'info', name: 'Information and Ideas', lessons: [
 { id: 'central', name: 'Central ideas and details', skills: {
@@ -99,3 +100,5 @@ export default { id: 'satrw', name: 'SAT Reading and Writing', lang: 'en', note:
  ]}
 ]},
 ]};
+for (const t of S.topics) for (const l of t.lessons) l.q.push(...(more[l.id] || []));
+export default S;
