@@ -1,7 +1,6 @@
 import { Q, T } from './_helpers.mjs';
 import { more, grammarLessons, vocabLessons } from './_eng-more1.mjs';
 import { genre, argue, passages as P2 } from './_eng-more2.mjs';
-import { utbk, passages as P3 } from './_eng-more3.mjs';
 const S = { id: 'eng', name: 'General English', lang: 'en', note: 'High school, about CEFR A2–B2', topics: [
 
 { id: 'grammar', name: 'Grammar', lessons: [
@@ -108,9 +107,9 @@ passages: {
 };
 
 // Added later. New questions always go to the END of a lesson, because question ids are positions.
-Object.assign(S.passages, P2, P3);
+Object.assign(S.passages, P2);
 for (const t of S.topics) for (const l of t.lessons) l.q.push(...(more[`${t.id}.${l.id}`] || []));
 S.topics.find(t => t.id === 'grammar').lessons.push(...grammarLessons);
 S.topics.find(t => t.id === 'vocab').lessons.push(...vocabLessons);
-S.topics.push(genre, argue, utbk);
+S.topics.push(genre, argue);
 export default S;

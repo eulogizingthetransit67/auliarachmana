@@ -1,4 +1,4 @@
-// General English: UTBK-SNBT / TKA style reading. All passages are original; five options as in the real test.
+// UTBK-SNBT / TKA style reading. All passages are original; five options as in the real test.
 import { Q } from './_helpers.mjs';
 
 export const utbk = { id: 'utbk', name: 'UTBK-SNBT and TKA reading', level: 'Grade 12 and gap year', lessons: [
