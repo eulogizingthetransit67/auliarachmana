@@ -1,8 +1,8 @@
 // Draws graphs and geometry figures for questions. Everything is computed from numbers, so a figure always matches its question.
 //   fig('satg01', 'short description for screen readers and logs', plot({...}))  returns the code that shows the figure.
-// Ids start with "satg", so they can never clash with pictures that the teacher uploads (those are made of 0-9 and a-f).
+// Ids start with "satg" or "chemg", so they can never clash with pictures that the teacher uploads (those are made of 0-9 and a-f).
 export const FIGS = {};
-export function fig(id, alt, svg) { if (FIGS[id]) throw new Error('Figure used twice: ' + id); if (!/^satg[a-z0-9]+$/.test(id) || /[|\]]/.test(alt)) throw new Error('Bad figure id or description: ' + id); FIGS[id] = svg; return `[[pic:${id}|${alt}]]`; }
+export function fig(id, alt, svg) { if (FIGS[id]) throw new Error('Figure used twice: ' + id); if (!/^(satg|chemg)[a-z0-9]+$/.test(id) || /[|\]]/.test(alt)) throw new Error('Bad figure id or description: ' + id); FIGS[id] = svg; return `[[pic:${id}|${alt}]]`; }
 
 const INK = '#22304f', MUTE = '#5a6680', GRID = '#dfe4ee', C = ['#2a78d6', '#eb6834'], TINT = '#cfe0f7';
 const n1 = v => String(+v.toFixed(1)), num = v => { const s = String(+v.toFixed(4)); return (v < 0 ? '−' + s.slice(1) : s).replace(/\B(?=(\d{3})+(?!\d)(?!.*\.))/g, ','); };
@@ -84,3 +84,6 @@ export const G = {
   angle: (p, a, b, s = 24, label = '', far = 20) => { let t = Math.atan2(a[1] - p[1], a[0] - p[0]), v = Math.atan2(b[1] - p[1], b[0] - p[0]), d = v - t; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; const e = t + d / 2; return `<path d='M${n1(p[0] + s * Math.cos(t))} ${n1(p[1] + s * Math.sin(t))}A${s} ${s} 0 0 ${d > 0 ? 1 : 0} ${n1(p[0] + s * Math.cos(t + d))} ${n1(p[1] + s * Math.sin(t + d))}' fill='none' stroke='${INK}' stroke-width='1.5'/>` + (label ? T(p[0] + (s + far) * Math.cos(e), p[1] + (s + far) * Math.sin(e) + 5, label, { a: 'middle', s: 15 }) : ''); },
 };
 export const geo = (w, h, parts, note = true) => wrap(w, h + (note ? 22 : 0), parts.join('') + (note ? T(8, h + 14, 'Note: Figure not drawn to scale.', { s: 12, c: MUTE }) : ''));
+
+// Building blocks for one-off drawings.
+export const kit = { T, L, wrap, INK, MUTE, GRID, C };

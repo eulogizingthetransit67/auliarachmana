@@ -21,7 +21,7 @@ export async function build() {
           if (!l.skills[q.s]) w('unknown skill ' + q.s);
           if (texts.has(q.q + (q.p || '') + JSON.stringify(q.tb || '') + JSON.stringify(q.o || ''))) w('duplicate question'); texts.add(q.q + (q.p || '') + JSON.stringify(q.tb || '') + JSON.stringify(q.o || ''));
           if (q.p) { o.p = S.id + '-' + q.p; if (!bank.passages[o.p]) w('missing passage ' + q.p); }
-          if (/undefined|NaN/.test(JSON.stringify(q))) w('undefined/NaN in text');
+          if (/undefined|NaN(?!3)/.test(JSON.stringify(q))) w('undefined/NaN in text');
           checkMath(q.q, id); checkMath(q.x, id);
           if (q.t === 'mcq') {
             const txt = q.o.map(z => Array.isArray(z) ? z[0] : z), why = { ...(q.w || {}) }; q.o.forEach((z, k) => { if (Array.isArray(z)) why[k] = z[1]; });

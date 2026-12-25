@@ -1,7 +1,9 @@
 import { r, Q, N, T, vary, id, sci, round } from './_helpers.mjs';
+import './_chem-figs.mjs';
+import * as A from './_chem-more1.mjs'; import * as B from './_chem-more2.mjs';
 const M = n => `$${n}$`;
 
-export default { id: 'chem', name: 'Chemistry', lang: 'id', note: 'Kimia SMA kelas 10–12', topics: [
+const S = { id: 'chem', name: 'Chemistry', lang: 'id', note: 'Kimia SMA kelas 10–12', topics: [
 
 { id: 'atom', name: 'Struktur Atom dan Sistem Periodik', level: 'Kelas 10', lessons: [
 { id: 'konfig', name: 'Partikel penyusun atom dan konfigurasi elektron', skills: {
@@ -252,3 +254,12 @@ Nilai K untuk $\ce{A <=> C}$ adalah …`, [M('8'), [M('2'),'Reaksi (2) harus dib
  ]}
 ]},
 ]};
+
+// Added later. New questions always go to the END of a lesson, because question ids are positions.
+S.passages = { ...(S.passages || {}), ...B.passages };
+for (const X of [A, B]) {
+  for (const t of S.topics) { for (const l of t.lessons) l.q.push(...(X.more[`${t.id}.${l.id}`] || [])); }
+  for (const [k, ls] of Object.entries(X.lessons)) S.topics.find(t => t.id === k).lessons.push(...ls);
+}
+S.topics = [...A.topics, ...S.topics, ...B.topics];
+export default S;
