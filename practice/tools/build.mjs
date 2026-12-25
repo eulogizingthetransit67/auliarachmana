@@ -2,6 +2,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import katexPkg from '../site/vendor/katex/katex.min.js';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const katex = katexPkg; globalThis.katex = katex; (0, eval)(fs.readFileSync(path.join(root, 'site/vendor/katex/mhchem.min.js'), 'utf8'));
+import { FIGS } from '../bank/_figures.mjs';
 const errs = [];
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const shuffled = (n, seed) => { const a = [...Array(n).keys()]; let s = seed || 1; for (let i = n - 1; i > 0; i--) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; const j = (s >>> 12) % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -35,6 +36,9 @@ export async function build() {
           bank.q[id] = o; }); } }
     bank.subjects.push(subj);
   }
+  const used = new Set([...JSON.stringify(bank).matchAll(/\[\[pic:([a-z0-9]+)/g)].map(m => m[1]));
+  for (const id of used) if (!FIGS[id]) errs.push('missing figure ' + id);
+  for (const [id, svg] of Object.entries(FIGS)) { if (!used.has(id)) errs.push('unused figure ' + id); if (/NaN|undefined|Infinity/.test(svg)) errs.push('broken figure ' + id); }
   return bank;
 }
 const bank = await build();
@@ -42,6 +46,7 @@ if (errs.length) { console.error(errs.join('\n')); console.error(errs.length + '
 const counts = bank.subjects.map(s => `${s.name}: ${s.topics.flatMap(t => t.lessons).reduce((n, l) => n + l.q.length, 0)} questions, ${s.topics.flatMap(t => t.lessons).length} lessons`);
 const code = fs.readFileSync(path.join(root, 'backend/Code.gs'), 'utf8');
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
-const out = code + '\n\n// ===== QUESTION BANK (made by tools/build.mjs; do not edit here) =====\nvar BANK = ' + JSON.stringify(bank).replace(/\u2028|\u2029/g, ' ') .replace(/,"(subjects|passages|q)":/g, ',\n"$1":').replace(/("[a-z0-9]+(?:\.[a-z0-9]+){3}":\{"t")/g, '\n$1') + ';\n';
+const out = code + '\n\n// ===== QUESTION BANK (made by tools/build.mjs; do not edit here) =====\nvar BANK = ' + JSON.stringify(bank).replace(/\u2028|\u2029/g, ' ') .replace(/,"(subjects|passages|q)":/g, ',\n"$1":').replace(/("[a-z0-9]+(?:\.[a-z0-9]+){3}":\{"t")/g, '\n$1') + ';\n'
+  + '\n// Graphs and figures used by the questions above.\nvar FIGS = {\n' + Object.entries(FIGS).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n};\n';
 fs.writeFileSync(path.join(root, 'dist/PracticeAmannzingly.gs'), out);
 console.log(counts.join('\n')); console.log('Total', Object.keys(bank.q).length, 'questions;', Math.round(out.length / 1024), 'KB');

@@ -1,5 +1,6 @@
 import { Q } from './_helpers.mjs';
 import more from './_sat-rw-more.mjs';
+import * as graphs from './_sat-rw-graphs.mjs';
 const tr = 'Which choice completes the text with the most logical transition?', wic = 'Which choice completes the text with the most logical and precise word or phrase?', std = 'Which choice completes the text so that it conforms to the conventions of Standard English?';
 const P = (text, ask) => text + '\n\n**' + ask + '**';
 
@@ -25,7 +26,7 @@ const S = { id: 'satrw', name: 'SAT Reading and Writing', lang: 'en', note: 'Dig
  ]},
 { id: 'evidence', name: 'Command of evidence', skills: {
   text: ['choosing textual evidence for a claim', 'Underline the exact claim, including limits such as "only" or "more than". Evidence must touch every part of it.'],
-  quant: ['using data from a table to support a claim', 'Check that the numbers are read correctly and that they answer the claim. A true figure can still be irrelevant.'] },
+  quant: ['using data from a table or graph to support a claim', 'Check that the numbers are read correctly and that they answer the claim. A true figure can still be irrelevant.'] },
  q: [
   Q('text', P('A psychologist hypothesises that taking photographs of objects makes people remember those objects less well, because they rely on the camera to remember for them.', 'Which finding, if true, would most directly support the psychologist\'s hypothesis?'), ['Museum visitors recalled fewer features of the objects they photographed than of the objects they only looked at.', ['Museum visitors took more photographs of large objects than of small ones.','This is about which objects were photographed, not how well they were remembered.'], 'Museum visitors who enjoyed the exhibition took more photographs.', 'Museum visitors remembered paintings better than sculptures.'], 'The hypothesis compares memory for photographed and non-photographed objects, so the evidence must make that comparison.'),
   Q('quant', P('A student claims that the city\'s new bus lanes mainly benefited routes that had previously been the slowest.', 'Which choice best uses data from the table to support the claim?'), ['Route 14, the slowest route before the change, gained 6 km/h, while Route 3, the fastest, gained only 1 km/h.', ['Route 3 was still faster than Route 14 after the change.','True, but it does not show who gained most.'], 'Every route in the table became faster.', ['Route 8 reached a higher speed than any other route after the change.','Read the table again: Route 3 is the fastest after the change.']], 'The claim links the size of the gain to the starting speed, so the evidence has to compare gains for slow and fast routes.', { d: 2, tb: { cap: 'Average bus speed (km/h)', head: ['Route','Before','After'], rows: [['3','22','23'],['8','16','19'],['14','11','17']] } }),
@@ -100,5 +101,5 @@ const S = { id: 'satrw', name: 'SAT Reading and Writing', lang: 'en', note: 'Dig
  ]}
 ]},
 ]};
-for (const t of S.topics) for (const l of t.lessons) l.q.push(...(more[l.id] || []));
+for (const t of S.topics) for (const l of t.lessons) l.q.push(...(more[l.id] || []), ...(graphs[l.id] || []));
 export default S;

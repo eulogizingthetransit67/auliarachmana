@@ -1,5 +1,6 @@
 import { r, Q, N, T, vary, en, round } from './_helpers.mjs';
 import { more, lessons } from './_sat-math-more.mjs';
+import { graphs } from './_sat-math-graphs.mjs';
 const M = n => `$${n}$`, sg = n => n < 0 ? `- ${en(-n)}` : `+ ${en(n)}`;
 
 const S = { id: 'satm', name: 'SAT Math', lang: 'en', note: 'Digital SAT, four Math domains', topics: [
@@ -121,5 +122,5 @@ For what value of $k$ does the system have no solution?`, [M('-1'), [M('1'),'The
  ]}
 ]},
 ]};
-for (const t of S.topics) { for (const l of t.lessons) l.q.push(...(more[l.id] || [])); t.lessons.push(...(lessons[t.id] || [])); }
+for (const t of S.topics) { for (const l of t.lessons) l.q.push(...(more[l.id] || [])); t.lessons.push(...(lessons[t.id] || [])); for (const l of t.lessons) l.q.push(...(graphs[l.id] || [])); }
 export default S;

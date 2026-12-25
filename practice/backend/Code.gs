@@ -513,6 +513,9 @@ function pictures_(text) {
   var want = {}, out = {}, m, re = /\[\[pic:([a-z0-9]+)/g, any = false;
   while ((m = re.exec(text))) { want[m[1]] = 1; any = true; }
   if (!any) return out;
+  // graphs that come with the question bank are drawn from FIGS, at the end of this file
+  Object.keys(want).forEach(function (id) { if (has_(FIGS, id)) { out[id] = 'data:image/svg+xml;base64,' + Utilities.base64Encode(FIGS[id], Utilities.Charset.UTF_8); delete want[id]; } });
+  if (!Object.keys(want).length) return out;
   var sh = tab_('Pictures'), n = sh.getLastRow() - 1; if (n < 1) return out;
   var ids = sh.getRange(2, 1, n, 1).getValues();
   for (var i = 0; i < n; i++) {
