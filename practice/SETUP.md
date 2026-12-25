@@ -36,9 +36,13 @@ Claude can do steps 2 and 3 for you once the repository exists and you have the 
 - **Tests:** see who has sent answers and which questions were hardest. Close a test, or open it again.
 - **Students:** every student's log. Rename, merge, separate, remove, restore or delete.
 
-### A short link
+### Short links
 
-Make one short link to your start page with any link shortener. On the tutor page, open **Tests**, press **Link and QR** on any test, then **Add a short link**. Every QR picture and WhatsApp message then says "open (your short link) and type (the test code)". You do it once and it works for every test.
+Open **Tests** and press **Link and QR** on a test. Type a name and press **Make short link**. You get a link such as `is.gd/kckp_xi1` that opens the test directly, and Copy, WhatsApp and the QR picture use it from then on. The QR code itself always holds the full link, so it works even if the shortener is down.
+
+- Links are made by [is.gd](https://is.gd), which is free and needs no account. It only receives the address of the test. A name cannot be changed or deleted once it is made, so choose it with care.
+- The browser remembers the short link of each test on that device. On another device, make it again with the same name and you get the same link.
+- **Make a short link for the website** gives one link for all tests. Students open it and type the test code. This one is saved in your Google Sheet.
 
 ### How names are stored
 
