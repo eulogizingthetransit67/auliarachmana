@@ -32,9 +32,16 @@ Claude can do steps 2 and 3 for you once the repository exists and you have the 
 
 ## Using it
 
-- **New test:** tick lessons, check the questions, choose the group, and press **Create the link**. Send the link or the QR code to the class. **Link and QR** on the Tests page shows them again, saves the QR code as a picture, and shows it on the full screen.
+- **New test:** tick lessons (or, for SAT, single skills under a lesson), check the questions, choose the group, and press **Create the link**. Send the link or the QR code to the class. **Link and QR** on the Tests page shows them again, saves the QR code as a picture, and shows it on the full screen.
 - **Tests:** see who has sent answers and which questions were hardest. Close a test, or open it again. If you chose a closing date, it shows under the title. Press the title, then **Edit**, to change it.
 - **Students:** every student's log. Rename, merge, separate, remove, restore or delete.
+
+### Reports to download
+
+- **Slides for one test:** open a student, press **Answers** on a test, then **Download slides**. You get a PowerPoint file you can edit.
+- **Progress report over several tests:** open a student and press **Progress report (PDF)**. Tick the tests to include. SAT and IELTS reports have an English part and an Indonesian part.
+
+Both files are made in your browser when you press the button. No copy is kept online, so there is nothing to delete later except the file in your own downloads.
 
 ### Email alerts
 
