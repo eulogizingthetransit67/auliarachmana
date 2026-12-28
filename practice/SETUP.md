@@ -41,7 +41,7 @@ Claude can do steps 2 and 3 for you once the repository exists and you have the 
 Open **Tests** and press **Link and QR** on a test. Type a name and press **Make short link**. You get a link such as `is.gd/kckp_xi1` that opens the test directly, and Copy, WhatsApp and the QR picture use it from then on. The QR code itself always holds the full link, so it works even if the shortener is down.
 
 - Links are made by [is.gd](https://is.gd), which is free and needs no account. It only receives the address of the test. A name cannot be changed or deleted once it is made, so choose it with care.
-- If your network or an ad blocker stops is.gd, the page uses [da.gd](https://da.gd) by itself. Its names have 10 characters at most. If neither answers, open **Use TinyURL instead**, make the link in the new tab and paste it back.
+- If your network or an ad blocker stops is.gd, open **Use TinyURL instead** and press **Make it on TinyURL**. A new tab shows the link. Come back and press **Use this link**.
 - The browser remembers the short link of each test on that device. On another device, make it again with the same name and you get the same link.
 - **Make a short link for the website** gives one link for all tests. Students open it and type the test code. This one is saved in your Google Sheet.
 
