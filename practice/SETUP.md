@@ -36,6 +36,15 @@ Claude can do steps 2 and 3 for you once the repository exists and you have the 
 - **Tests:** see who has sent answers and which questions were hardest. Close a test, or open it again. If you chose a closing date, it shows under the title. Press the title, then **Edit**, to change it.
 - **Students:** every student's log. Rename, merge, separate, remove, restore or delete.
 
+### Email alerts
+
+The script can email you each time a student finishes a test, with their name, class, score and what to improve.
+
+1. In Apps Script, choose **turnOnEmails** in the function list and press **Run**. Allow access. A test email arrives.
+2. If you have just pasted new code, choose **Deploy > Manage deployments**, press the pencil, choose **New version**, then **Deploy**. Do step 1 first, so that the new version already has permission.
+
+Turn alerts off, or change the address, under **Tests > Email alerts**. A normal Google account can send about 100 emails a day. If the limit is reached, results are still saved and the Tests page tells you.
+
 ### Short links
 
 Open **Tests** and press **Link and QR** on a test. Type a name and press **Make short link**. You get a link such as `is.gd/kckp_xi1` that opens the test directly, and Copy, WhatsApp and the QR picture use it from then on. The QR code itself always holds the full link, so it works even if the shortener is down.

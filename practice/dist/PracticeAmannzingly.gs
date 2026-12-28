@@ -23,7 +23,7 @@ var NUM = { minutes: 1, right: 1, total: 1, percent: 1, band: 1, no: 1, seconds:
 
 /* ---------- Setup and menu ---------- */
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu(APP).addItem('Set up / repair tabs', 'setup').addItem('Show my teacher passcode', 'showPasscode').addToUi();
+  SpreadsheetApp.getUi().createMenu(APP).addItem('Set up / repair tabs', 'setup').addItem('Show my teacher passcode', 'showPasscode').addItem('Turn on email alerts', 'turnOnEmails').addToUi();
 }
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -36,6 +36,17 @@ function setup() {
 }
 function showPasscode() {
   var msg = 'Your teacher passcode is: ' + setting_('Teacher passcode');
+  console.log(msg);
+  try { SpreadsheetApp.getUi().alert(APP, msg, SpreadsheetApp.getUi().ButtonSet.OK); } catch (e) { /* run from the script editor: see the log */ }
+}
+
+// Run this once. Google asks if the script may send email as you, and a test email arrives.
+function turnOnEmails() {
+  var to = setting_('Email alerts to') || Session.getEffectiveUser().getEmail();
+  putSetting_('Email alerts to', to, 'Where email alerts go. You can change it on the tutor page: Tests > Email alerts.');
+  testEmail_(to);
+  putSetting_('Email alerts', 'on', 'on = you get an email each time a student sends a test.');
+  var msg = 'Email alerts are on. A test email is on its way to ' + to + '. Now choose Deploy > Manage deployments, and deploy a new version.';
   console.log(msg);
   try { SpreadsheetApp.getUi().alert(APP, msg, SpreadsheetApp.getUi().ButtonSet.OK); } catch (e) { /* run from the script editor: see the log */ }
 }
@@ -53,7 +64,7 @@ function fail_(msg, code) { var e = new Error(msg); e.userMessage = msg; e.code 
 
 var PUBLIC = { test: getTest_, submit: submit_, result: getResult_ };
 var TEACHER = { login: function () { return {}; }, bank: function () { return { bank: BANK, own: true, pictures: true }; }, load: load_, createTest: createTest_, updateTest: updateTest_, attempt: teacherAttempt_, stats: stats_,
-  renameStudent: rename_, mergeStudents: merge_, splitStudent: split_, setStudentStatus: studentStatus_, deleteStudent: deleteStudent_, removeClass: removeClass_, restoreClass: restoreClass_, deleteClass: deleteClass_, setAttemptStatus: attemptStatus_, gradeEssay: gradeEssay_, saveQuestion: saveQuestion_, setQuestionStatus: questionStatus_, pictures: function (req) { return { pictures: pictures_((req.ids || []).slice(0, 40).map(function (i) { return '[[pic:' + i; }).join()) }; }, savePicture: savePicture_, setShortLink: shortLink_ };
+  renameStudent: rename_, mergeStudents: merge_, splitStudent: split_, setStudentStatus: studentStatus_, deleteStudent: deleteStudent_, setAlerts: setAlerts_, testAlert: function () { testEmail_(alerts_().to); return { alerts: alerts_() }; }, removeClass: removeClass_, restoreClass: restoreClass_, deleteClass: deleteClass_, setAttemptStatus: attemptStatus_, gradeEssay: gradeEssay_, saveQuestion: saveQuestion_, setQuestionStatus: questionStatus_, pictures: function (req) { return { pictures: pictures_((req.ids || []).slice(0, 40).map(function (i) { return '[[pic:' + i; }).join()) }; }, savePicture: savePicture_, setShortLink: shortLink_ };
 var POOL = { test: 1, submit: 1, result: 1, bank: 1, createTest: 1, attempt: 1, stats: 1, gradeEssay: 1, saveQuestion: 1, setQuestionStatus: 1 };   // requests that need the question pool
 var READS = { pictures: 1, login: 1, bank: 1, load: 1, attempt: 1, stats: 1 };
 
@@ -118,6 +129,10 @@ function remove_(tab, rowNumbers) {                              // from the bot
 }
 function find_(list, key, val, what) { for (var i = 0; i < list.length; i++) if (list[i][key] === val) return list[i]; fail_('Could not find that ' + what + '.', 'missing'); }
 function setting_(key) { var r = rows_('Settings').filter(function (x) { return x.key === key; })[0]; return r ? r.value.trim() : ''; }
+function putSetting_(key, value, note) {
+  var r = rows_('Settings').filter(function (x) { return x.key === key; })[0];
+  if (!r) append_('Settings', [{ key: key, value: value, note: note }]); else if (r.value !== value) { r.value = value; save_('Settings', r); }
+}
 function now_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm'); }
 function parse_(s, d) { try { return JSON.parse(s); } catch (e) { return d; } }
 function has_(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -166,7 +181,7 @@ function submit_(req) {
   if (!/^[a-z0-9-]{20,40}$/.test(id)) fail_('This attempt could not be read.');
   var name = clean_(req.name, 60);
   if (!nameKey_(name)) fail_('Please type your name.');
-  return locked_(function () {
+  var sent = null, out = locked_(function () {
     var before = rows_('Attempts').filter(function (a) { return a.id === id; })[0];
     if (before) return { result: resultView_(before, false) };              // the same attempt sent twice is stored once
     var t = find_(rows_('Tests'), 'code', String(req.code || '').toUpperCase(), 'test'), all = parse_(t.groups, []), off = hidden_(), groups = all.filter(function (g) { return off.indexOf(g) < 0; }), opt = parse_(t.options, {});
@@ -193,8 +208,45 @@ function submit_(req) {
       return { attemptId: id, submitted: when, group: group, student: student.name, test: t.title, no: n + 1, lesson: L.name, skill: L.skills[q.s][0], question: plain_(q.q), answer: plain_(show_(q, it.a)), correctAnswer: plain_(key_(q)),
         result: it.a === null ? 'Blank' : it.ok === null ? 'To mark' : it.ok ? 'Correct' : 'Wrong', seconds: it.s, questionId: it.id };
     }));
+    sent = { at: at, toMark: items.filter(function (i) { return i.ok === null && i.a; }).length };
     return { result: resultView_(at, false) };
   });
+  if (sent) alertTutor_(sent.at, sent.toMark);                                // the result is already saved, so a problem here changes nothing for the student
+  return out;
+}
+
+/* ---------- Email alerts for the tutor ---------- */
+function alerts_() { return { on: setting_('Email alerts') === 'on', to: setting_('Email alerts to'), site: setting_('Tutor page'), problem: PropertiesService.getScriptProperties().getProperty('ALERT_PROBLEM') || '' }; }
+function setAlerts_(req) {
+  var to = String(req.to || '').trim(), site = String(req.site || '');
+  if (to ? !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(to) || to.length > 200 : req.on) fail_('Type one email address, such as name@gmail.com.');
+  putSetting_('Email alerts to', to, 'Where email alerts go. You can change it on the tutor page: Tests > Email alerts.');
+  putSetting_('Email alerts', req.on ? 'on' : 'off', 'on = you get an email each time a student sends a test.');
+  if (/^https:\/\/[^\s"<>]{4,200}$/.test(site)) putSetting_('Tutor page', site, 'The link at the end of each email alert.');
+  return { alerts: alerts_() };
+}
+function email_(to, subject, lines) {
+  var props = PropertiesService.getScriptProperties();
+  try { MailApp.sendEmail({ to: to, subject: subject, body: lines.join('\n'), name: APP }); if (props.getProperty('ALERT_PROBLEM')) props.setProperty('ALERT_PROBLEM', ''); return ''; }
+  catch (e) {
+    var m = String(e && e.message || e), p = /too many times|limit|quota/i.test(m) ? "Google's daily email limit was reached. Alerts start again within a day. Results are still saved." : /permission|authori[sz]/i.test(m) ? 'Google has not allowed this script to send email yet. In Apps Script, choose turnOnEmails and press Run, then deploy a new version.' : 'The last email could not be sent. Results are still saved.';
+    try { props.setProperty('ALERT_PROBLEM', p); } catch (x) { /* nothing more to do */ }
+    return p;
+  }
+}
+function testEmail_(to) {
+  if (!to) fail_('Save an email address first.');
+  var p = email_(to, 'Email alerts work', ['This is a test from ' + APP + '.', '', 'You will get an email like this each time a student sends a test. You can turn it off on your tutor page: Tests > Email alerts.']);
+  if (p) fail_(p);
+}
+// One subject for each test and class, so that Gmail can keep a whole class in one conversation.
+function alertTutor_(a, toMark) {
+  try {
+    var s = alerts_(); if (!s.on || !s.to) return;
+    var score = a.total ? a.percent + '% (' + a.right + ' of ' + a.total + ' correct)' : '', mark = toMark ? toMark + (toMark === 1 ? ' essay' : ' essays') + ' to mark' : '';
+    email_(s.to, 'Finished: ' + a.title + ' (' + a.group + ')', [a.student + ': ' + ([score, mark].filter(String).join(', ') || 'sent') + '.', '', 'Test: ' + a.title, 'Class: ' + a.group, 'Sent: ' + a.submitted + ', after ' + Math.max(1, Math.round(a.minutes)) + ' min']
+      .concat(a.goodAt ? ['Did well: ' + a.goodAt] : [], a.toImprove ? ['Room for improvement: ' + a.toImprove] : [], ['', s.site ? 'See the answers: ' + s.site : 'See the answers on your tutor page.', 'Turn these emails off there: Tests > Email alerts.']));
+  } catch (e) { /* never let an email problem reach the student */ }
 }
 function getResult_(req) {
   var a = find_(rows_('Attempts'), 'id', String(req.id || ''), 'result');
@@ -325,6 +377,7 @@ function load_() {
     }).reverse(),
     hidden: hidden_(),
     short: setting_('Short link'),
+    alerts: alerts_(),
     sheetUrl: ss_().getUrl()
   };
 }
@@ -547,10 +600,7 @@ function shortLink_(req) {
 
 /* Classes. Removing one only hides it: tests, students and results stay in the Sheet until the tutor deletes it for good. */
 function hidden_() { return parse_(setting_('Removed classes'), []); }
-function setHidden_(list) {
-  var r = rows_('Settings').filter(function (x) { return x.key === 'Removed classes'; })[0], v = JSON.stringify(list);
-  if (r) { r.value = v; save_('Settings', r); } else append_('Settings', [{ key: 'Removed classes', value: v, note: 'Classes you removed on the tutor page. You can put them back there.' }]);
-}
+function setHidden_(list) { putSetting_('Removed classes', JSON.stringify(list), 'Classes you removed on the tutor page. You can put them back there.'); }
 function unhide_(gs) { var off = hidden_(), left = off.filter(function (g) { return gs.indexOf(g) < 0; }); if (left.length !== off.length) setHidden_(left); }
 function removeClass_(req) {
   var g = String(req.group || ''), off = hidden_();

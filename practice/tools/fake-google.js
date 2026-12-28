@@ -20,7 +20,8 @@
   g.SpreadsheetApp = { getActiveSpreadsheet: () => ss, openById: () => ss, flush: () => {}, getUi: () => { throw new Error('no UI'); } };
   g.PropertiesService = { getScriptProperties: () => ({ getProperty: k => g.__store.props[k] || null, setProperty: (k, v) => { g.__store.props[k] = v; } }) };
   g.LockService = { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) };
-  g.Session = { getScriptTimeZone: () => 'Asia/Jakarta' };
+  g.Session = { getScriptTimeZone: () => 'Asia/Jakarta', getEffectiveUser: () => ({ getEmail: () => 'tutor@example.com' }) };
+  g.__mail = []; g.MailApp = { sendEmail: m => { if (g.__mailError) throw new Error(g.__mailError); g.__mail.push(m); } };
   g.Utilities = { sleep: () => {}, Charset: { UTF_8: 'utf8' }, base64Encode: s => { var b = unescape(encodeURIComponent(s)), A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', o = ''; for (var i = 0; i < b.length; i += 3) { var n = b.charCodeAt(i) << 16 | (b.charCodeAt(i + 1) || 0) << 8 | (b.charCodeAt(i + 2) || 0); o += A[n >> 18] + A[n >> 12 & 63] + (i + 1 < b.length ? A[n >> 6 & 63] : '=') + (i + 2 < b.length ? A[n & 63] : '='); } return o; }, getUuid: () => 'xxxxxxxx-xxxx-4xxx-axxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)),
     formatDate: (d) => { var p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); } };
   g.ContentService = { MimeType: { JSON: 'json' }, createTextOutput: t => ({ text: t, setMimeType: function () { return this; } }) };
