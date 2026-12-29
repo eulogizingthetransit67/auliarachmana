@@ -17,9 +17,10 @@ var TABS = {
   Responses: ['attemptId', 'submitted', 'group', 'student', 'test', 'no', 'lesson', 'skill', 'question', 'answer', 'correctAnswer', 'result', 'seconds', 'questionId'],
   Questions: ['id', 'lesson', 'skill', 'question', 'correctAnswer', 'status', 'created', 'data'],
   Passages: ['id', 'subject', 'title', 'text', 'created'],
-  Pictures: ['id', 'part', 'data', 'created']
+  Pictures: ['id', 'part', 'data', 'created'],
+  Difficulty: ['when', 'id', 'question', 'lesson', 'from', 'to', 'decision', 'answers', 'right']
 };
-var NUM = { minutes: 1, right: 1, total: 1, percent: 1, band: 1, no: 1, seconds: 1 };
+var NUM = { minutes: 1, right: 1, total: 1, percent: 1, band: 1, no: 1, seconds: 1, answers: 1 };
 
 /* ---------- Setup and menu ---------- */
 function onOpen() {
@@ -63,10 +64,10 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 function fail_(msg, code) { var e = new Error(msg); e.userMessage = msg; e.code = code || 'invalid'; throw e; }
 
 var PUBLIC = { test: getTest_, submit: submit_, result: getResult_ };
-var TEACHER = { login: function () { return {}; }, bank: function () { return { bank: BANK, own: true, pictures: true }; }, load: load_, createTest: createTest_, updateTest: updateTest_, attempt: teacherAttempt_, stats: stats_,
+var TEACHER = { login: function () { return {}; }, bank: function () { return { bank: BANK, own: true, pictures: true, levels: true }; }, load: load_, createTest: createTest_, updateTest: updateTest_, attempt: teacherAttempt_, stats: stats_, difficulty: difficulty_, setLevel: setLevel_,
   renameStudent: rename_, mergeStudents: merge_, splitStudent: split_, setStudentStatus: studentStatus_, deleteStudent: deleteStudent_, setAlerts: setAlerts_, testAlert: function () { testEmail_(alerts_().to); return { alerts: alerts_() }; }, removeClass: removeClass_, restoreClass: restoreClass_, deleteClass: deleteClass_, setAttemptStatus: attemptStatus_, gradeEssay: gradeEssay_, saveQuestion: saveQuestion_, setQuestionStatus: questionStatus_, pictures: function (req) { return { pictures: pictures_((req.ids || []).slice(0, 40).map(function (i) { return '[[pic:' + i; }).join()) }; }, savePicture: savePicture_, setShortLink: shortLink_ };
-var POOL = { test: 1, submit: 1, result: 1, bank: 1, createTest: 1, attempt: 1, stats: 1, gradeEssay: 1, saveQuestion: 1, setQuestionStatus: 1 };   // requests that need the question pool
-var READS = { pictures: 1, login: 1, bank: 1, load: 1, attempt: 1, stats: 1 };
+var POOL = { test: 1, submit: 1, result: 1, bank: 1, createTest: 1, attempt: 1, stats: 1, gradeEssay: 1, saveQuestion: 1, setQuestionStatus: 1, difficulty: 1, setLevel: 1 };   // requests that need the question pool
+var READS = { pictures: 1, login: 1, bank: 1, load: 1, attempt: 1, stats: 1, difficulty: 1 };
 
 function api_(req) {
   var a = String(req.action || ''), out;
@@ -426,6 +427,35 @@ function stats_(req) {
   return { items: Object.keys(S).map(function (k) { return S[k]; }) };
 }
 
+/* ---------- Difficulty tags ----------
+   A changed tag is a row in the Difficulty tab. The newest row for a question wins; deleting its rows brings the first tag back. */
+var LEVELS = ['', 'Easier', 'Medium', 'Harder'];
+function levelRows_() { return ss_().getSheetByName('Difficulty') ? rows_('Difficulty') : []; }   // a student's request never makes the tab
+function logLevel_(id, q, from, to, s) { tab_('Difficulty'); append_('Difficulty', [{ when: now_(), id: id, question: plain_(q.q).slice(0, 300), lesson: (lesson_(q.l) || {}).name, from: LEVELS[from], to: LEVELS[to], decision: from === to ? 'kept' : 'changed', answers: s ? s.n : '', right: s ? s.right : '' }]); }
+// How each question in the pool went: every student's first answer to it. Removed students and classes do not count, nor questions a student never opened.
+function levelStats_() {
+  var S = {}, seen = {}, off = hidden_();
+  rows_('Attempts').filter(function (a) { return a.status === 'active' && off.indexOf(a.group) < 0; }).forEach(function (a) {
+    parse_(a.detail, { items: [] }).items.forEach(function (i) {
+      var k = a.studentId + '|' + i.id; if (seen[k] || !has_(BANK.q, i.id) || BANK.q[i.id].t === 'essay' || (i.a === null && !i.s)) return; seen[k] = 1;
+      var s = S[i.id] = S[i.id] || { id: i.id, n: 0, right: 0, blank: 0, secs: 0, timed: 0 }; s.n++; if (i.ok) s.right++; if (i.a === null) s.blank++; if (i.s > 0) { s.secs += i.s; s.timed++; }
+    });
+  });
+  return S;
+}
+function difficulty_() {
+  var S = levelStats_(), items = [];
+  BANK.subjects.forEach(function (s) { s.topics.forEach(function (t) { t.lessons.forEach(function (l) { l.q.forEach(function (id) { var x = has_(S, id) && S[id]; if (x) items.push({ id: id, n: x.n, right: x.right, blank: x.blank, secs: x.timed ? Math.round(x.secs / x.timed) : 0 }); }); }); }); });
+  return { items: items, log: levelRows_().map(function (r) { return { when: r.when, id: r.id, question: r.question, from: r.from, to: r.to, decision: r.decision, answers: r.answers, right: r.right }; }) };
+}
+function setLevel_(req) {
+  var id = String(req.id || ''), to = Number(req.level); if (!has_(BANK.q, id)) fail_('Could not find that question.', 'missing'); if ([1, 2, 3].indexOf(to) < 0) fail_('Choose Easier, Medium or Harder.');
+  var q = BANK.q[id], from = q.d || 1, s = levelStats_()[id];
+  if (from !== to || req.keep === true) logLevel_(id, q, from, to, s);
+  q.d = to;
+  return difficulty_();
+}
+
 /* ---------- The tutor's own questions ----------
    Built-in questions live in BANK below. The tutor's own are rows in the Questions tab and are mixed in on every request.
    A question that a test already uses is never rewritten when its answer changes: the new version gets its own id,
@@ -445,6 +475,7 @@ function addOwn_() {
   });
   Object.keys(replaced).forEach(function (id) { var L = has_(BANK.q, id) && lesson_(BANK.q[id].l); if (L) L.q = L.q.filter(function (x) { return x !== id; }); });
   live.forEach(function (x) { x[0].q.push(x[1]); });
+  levelRows_().forEach(function (r) { var d = LEVELS.indexOf(r.to); if (d > 0 && has_(BANK.q, r.id)) BANK.q[r.id].d = d; });
 }
 function subject_(id) { return BANK.subjects.filter(function (s) { return s.id === id; })[0]; }
 // Finds a lesson by id, and makes the tutor's own lesson if it is not in the pool yet.
@@ -540,6 +571,7 @@ function saveQuestion_(req) {
     if (old) { if (old.title !== newP.title || old.text.trim() !== newP.text) { old.title = newP.title; old.text = newP.text; save_('Passages', old); } }
     else { newP.id = q.p; newP.created = now_(); append_('Passages', [newP]); }
   }
+  if (base && (base.d || 1) !== q.d) logLevel_(id, q, base.d || 1, q.d);
   if (mine && !before) { row._row = mine._row; save_('Questions', row); }
   else {
     append_('Questions', [row]);

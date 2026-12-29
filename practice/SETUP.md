@@ -38,10 +38,14 @@ Claude can do steps 2 and 3 for you once the repository exists and you have the 
 
 ### Reports to download
 
-- **Slides for one test:** open a student, press **Answers** on a test, then **Download slides**. You get a PowerPoint file you can edit.
+- **Slides for one test:** open a student, press **Answers** on a test, then **Download slides**. You get a PowerPoint file you can edit. It includes the time taken and the difficulty of each question.
 - **Progress report over several tests:** open a student and press **Progress report (PDF)**. Tick the tests to include. SAT and IELTS reports have an English part and an Indonesian part.
 
 Both files are made in your browser when you press the button. No copy is kept online, so there is nothing to delete later except the file in your own downloads.
+
+### Difficulty tags
+
+The **Difficulty** tab compares each question's tag with how many students got it right, counting only each student's first answer. Easier means 70% or more are right, Medium 40–69%, and Harder under 40%. When at least 5 students have answered and the difference is clear, it suggests a new tag. Press **Change** or **Keep**. Your decisions are listed below and stored in the **Difficulty** tab of your Google Sheet, and you can undo a change. New tags count in tests and reports from then on; scores do not change.
 
 ### Email alerts
 
