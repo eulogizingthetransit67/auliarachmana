@@ -1,0 +1,7 @@
+// node practice/tools/make-demo.mjs <folder>   Writes a self-contained preview (it holds the answers, so never give it to students).
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), out = path.resolve(process.argv[2] || path.join(root, 'demo')); fs.cpSync(path.join(root, 'site'), out, { recursive: true });
+fs.copyFileSync(path.join(root, 'tools/fake-google.js'), path.join(out, 'fake-google.js')); fs.copyFileSync(path.join(root, 'tools/demo-seed.js'), path.join(out, 'demo-seed.js')); fs.copyFileSync(path.join(root, 'dist/PracticeAmannzingly.gs'), path.join(out, 'backend.js'));
+fs.writeFileSync(path.join(out, 'config.js'), 'window.PRACTICE = { api: "", tutor: "Aulia Rachman", demo: true };\n');
+const f = path.join(out, 'index.html'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace('</title>', '</title>\n<meta name="claude:search" content="Preview of a post-test website for a tutor. Choose lessons from six subjects, create a test, take it as a student, and see scores, personal feedback and student logs. Blue pages with a prism and a rainbow. The students are invented. A quiz maker and gradebook.">').replace('<script src="config.js"></script>', '<script src="config.js"></script>\n<script src="fake-google.js"></script>\n<script src="backend.js"></script>\n<script src="demo-seed.js"></script>'));
+console.log(out);
