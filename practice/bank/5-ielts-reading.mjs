@@ -1,4 +1,5 @@
 import { Q, T } from './_helpers.mjs';
+import { add67, passages } from './_tag67.mjs';
 const K = { fixed: 1 };
 const tfng = (q, a, x, p, why, d = 2) => Q('tfng', 'Do the following statement and the information in the passage agree?\n\n**' + q + '**', ['True','False','Not Given'], x, { ...K, a: { T: 0, F: 1, N: 2 }[a], p, d, w: why });
 const ynng = (q, a, x, p, why, d = 2) => Q('ynng', 'Does the following statement agree with the views of the writer?\n\n**' + q + '**', ['Yes','No','Not Given'], x, { ...K, a: { T: 0, F: 1, N: 2 }[a], p, d, w: why });
@@ -8,7 +9,7 @@ const H2 = heads(['Listening without ears', 'A quiet place that is not quiet', '
 const H3 = heads(['Boredom as a modern invention', 'An experiment with a dull task', 'Not every empty minute is useful', 'What the restless mind is doing', 'Advice for employers and schools', 'Why children are never bored']);
 const lim = n => `Complete the sentence with **${n}** from the passage.`;
 
-export default { id: 'ier', name: 'IELTS Reading', lang: 'en', note: 'Academic-style passages, sorted by question type', topics: [
+const S = { id: 'ier', name: 'IELTS Reading', lang: 'en', note: 'Academic-style passages, sorted by question type', topics: [
 { id: 'types', name: 'Question types', lessons: [
 { id: 'tfng', name: 'True / False / Not Given and Yes / No / Not Given', skills: {
   tfng: ['deciding True, False or Not Given', 'False means the passage says the opposite. Not Given means it neither confirms nor denies. Point to the line; if there is no line, it is Not Given.'],
@@ -88,3 +89,5 @@ passages: {
 
 **D** None of this means that more boredom is always better. People who are bored often and for long periods, in jobs or places that they cannot leave, are more likely to overeat, to gamble and to take risks. The benefits seem to belong to short spells of boredom in lives that are otherwise full enough. What we should protect, then, is not boredom itself but the small gaps in the day, a walk, a queue, a train window, in which the mind has nothing to do and is allowed to do it.` } }
 };
+Object.assign(S.passages, passages);
+export default add67(S);

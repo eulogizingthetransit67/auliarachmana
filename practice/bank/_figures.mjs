@@ -1,8 +1,8 @@
 // Draws graphs and geometry figures for questions. Everything is computed from numbers, so a figure always matches its question.
 //   fig('satg01', 'short description for screen readers and logs', plot({...}))  returns the code that shows the figure.
-// Ids start with "satg" or "chemg", so they can never clash with pictures that the teacher uploads (those are made of 0-9 and a-f).
+// Ids start with "satg", "chemg" or "ieltsg", so they can never clash with pictures that the teacher uploads (those are made of 0-9 and a-f).
 export const FIGS = {};
-export function fig(id, alt, svg) { if (FIGS[id]) throw new Error('Figure used twice: ' + id); if (!/^(satg|chemg)[a-z0-9]+$/.test(id) || /[|\]]/.test(alt)) throw new Error('Bad figure id or description: ' + id); FIGS[id] = svg; return `[[pic:${id}|${alt}]]`; }
+export function fig(id, alt, svg) { if (FIGS[id]) throw new Error('Figure used twice: ' + id); if (!/^(satg|chemg|ieltsg)[a-z0-9]+$/.test(id) || /[|\]]/.test(alt)) throw new Error('Bad figure id or description: ' + id); FIGS[id] = svg; return `[[pic:${id}|${alt}]]`; }
 
 const INK = '#22304f', MUTE = '#5a6680', GRID = '#dfe4ee', C = ['#2a78d6', '#eb6834'], TINT = '#cfe0f7';
 const n1 = v => String(+v.toFixed(1)), num = v => { const s = String(+v.toFixed(4)); return (v < 0 ? '−' + s.slice(1) : s).replace(/\B(?=(\d{3})+(?!\d)(?!.*\.))/g, ','); };

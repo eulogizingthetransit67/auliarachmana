@@ -22,7 +22,7 @@ export async function build() {
           if (texts.has(q.q + (q.p || '') + JSON.stringify(q.tb || '') + JSON.stringify(q.o || ''))) w('duplicate question'); texts.add(q.q + (q.p || '') + JSON.stringify(q.tb || '') + JSON.stringify(q.o || ''));
           if (q.p) { o.p = S.id + '-' + q.p; if (!bank.passages[o.p]) w('missing passage ' + q.p); }
           if (/undefined|NaN(?!3)/.test(JSON.stringify(q))) w('undefined/NaN in text');
-          checkMath(q.q, id); checkMath(q.x, id);
+          checkMath(q.q, id); checkMath(q.x, id); checkMath(q.note || '', id);
           if (q.t === 'mcq') {
             const txt = q.o.map(z => Array.isArray(z) ? z[0] : z), why = { ...(q.w || {}) }; q.o.forEach((z, k) => { if (Array.isArray(z)) why[k] = z[1]; });
             txt.forEach(z => checkMath(z, id)); Object.values(why).forEach(z => checkMath(z, id));

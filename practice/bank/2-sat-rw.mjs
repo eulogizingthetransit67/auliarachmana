@@ -2,6 +2,7 @@ import { Q } from './_helpers.mjs';
 import more from './_sat-rw-more.mjs';
 import * as graphs from './_sat-rw-graphs.mjs';
 import more2 from './_sat-rw-more2.mjs';
+import { add67 } from './_tag67.mjs';
 const tr = 'Which choice completes the text with the most logical transition?', wic = 'Which choice completes the text with the most logical and precise word or phrase?', std = 'Which choice completes the text so that it conforms to the conventions of Standard English?';
 const P = (text, ask) => text + '\n\n**' + ask + '**';
 
@@ -103,4 +104,4 @@ const S = { id: 'satrw', name: 'SAT Reading and Writing', lang: 'en', note: 'Dig
 ]},
 ]};
 for (const t of S.topics) for (const l of t.lessons) l.q.push(...(more[l.id] || []), ...(graphs[l.id] || []), ...(more2[l.id] || []));   // new sets go last: ids are positions
-export default S;
+export default add67(S);

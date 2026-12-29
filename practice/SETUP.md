@@ -43,6 +43,10 @@ Claude can do steps 2 and 3 for you once the repository exists and you have the 
 
 Both files are made in your browser when you press the button. No copy is kept online, so there is nothing to delete later except the file in your own downloads.
 
+### The special tag "67"
+
+Questions with the **67** tag (the brain rot set for SAT Reading and Writing, IELTS Reading and IELTS Writing) stay out of new tests until you ask for them. Under **New test**, use the **67 questions** box: leave out, mix in with the others, or only these. Students see a small 67 badge on them. You can add or remove the tag in the question form. The writing tasks in this set have marking notes that only you see.
+
 ### Difficulty tags
 
 The **Difficulty** tab compares each question's tag with how many students got it right, counting only each student's first answer. Easier means 70% or more are right, Medium 40–69%, and Harder under 40%. When at least 5 students have answered and the difference is clear, it suggests a new tag. Press **Change** or **Keep**. Your decisions are listed below and stored in the **Difficulty** tab of your Google Sheet, and you can undo a change. New tags count in tests and reports from then on; scores do not change.

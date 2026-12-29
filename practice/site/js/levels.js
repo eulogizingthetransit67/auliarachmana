@@ -1,5 +1,5 @@
 // The Difficulty tab: how hard each question turned out to be, which tags to change, and a log of the changes.
-import { h, add, fill, rich, meter } from './lib.js';
+import { h, add, fill, rich, meter, badge } from './lib.js';
 import { questionBody, updateSteps } from './questions.js';
 import { dur } from './plain.js';
 
@@ -34,7 +34,7 @@ function drawLevels(box, ctx) {
   const subject = h('select', { 'aria-label': 'Subject', onchange: e => { pick.subject = e.target.value; shown = 40; drawLevels(box, ctx); } }, h('option', { value: '' }, 'All subjects'), bank.subjects.filter(s => rows.some(r => sub(r.id) === s.id)).map(s => h('option', { value: s.id, selected: pick.subject === s.id }, s.name)));
   const show = h('select', { 'aria-label': 'Show', onchange: e => { pick.show = e.target.value; shown = 40; drawLevels(box, ctx); } }, views.map(([k, n]) => h('option', { value: k, selected: pick.show === k }, `${n} (${is(k).length})`)));
   const text = q => h('span', { class: 'rich', html: rich(q.q.replace(/\n+/g, ' '), true) });
-  const row = r => { const q = bank.q[r.id], p = Math.round(r.rate * 100); return h('article', { class: 'lv' }, h('details', { class: 'prev' }, h('summary', {}, text(q)), h('div', {}, questionBody(q, bank.passages))),
+  const row = r => { const q = bank.q[r.id], p = Math.round(r.rate * 100); return h('article', { class: 'lv' }, h('details', { class: 'prev' }, h('summary', {}, badge(q), text(q)), h('div', {}, questionBody(q, bank.passages))),
     h('div', { class: 'row between' }, h('div', {}, h('span', { class: 'bar-cell' }, meter(p, `${p}% correct`), h('b', {}, `${r.right} of ${r.n} right (${p}%)`)), h('small', {}, [`Tag: ${LEVELS[r.level]}`, names[q.l], r.secs > 0 && `${dur(r.secs)} on average`, r.blank > 0 && `${r.blank} left blank`, r.kept && 'you decided this tag'].filter(Boolean).join(' · '))),
       r.state === 'change' ? h('div', { class: 'row' }, h('button', { type: 'button', class: 'main small', onclick: press(() => set(r.id, r.to)) }, `Change to ${LEVELS[r.to]}`), h('button', { type: 'button', class: 'ghost small', onclick: press(() => set(r.id, r.level, true)) }, `Keep ${LEVELS[r.level]}`))
         : h('select', { 'aria-label': 'Difficulty tag', onchange: press(e => set(r.id, Number(e.target.value))) }, [1, 2, 3].map(d => h('option', { value: d, selected: d === r.level }, LEVELS[d]))))); };

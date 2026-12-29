@@ -1,5 +1,6 @@
 import { Q, E } from './_helpers.mjs';
-export default { id: 'iew', name: 'IELTS Writing', lang: 'en', note: 'Auto-marked skills practice, plus full tasks that you mark', topics: [
+import { add67 } from './_tag67.mjs';
+const S = { id: 'iew', name: 'IELTS Writing', lang: 'en', note: 'Auto-marked skills practice, plus full tasks that you mark', topics: [
 { id: 'skills', name: 'Skills practice (marked automatically)', lessons: [
 { id: 't1', name: 'Task 1: overview and describing data', skills: {
   overview: ['writing an overview', 'Give the two or three biggest patterns without exact figures. Look for the overall direction, the highest and lowest, and any clear exception.'],
@@ -58,3 +59,4 @@ export default { id: 'iew', name: 'IELTS Writing', lang: 'en', note: 'Auto-marke
  ].map(([a, b]) => E('t2', `You should spend about 40 minutes on this task.\n\n**${a}**\n\n**${b}**\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words.`, { min: 250, task: 2 })) }
 ]}
 ]};
+export default add67(S);

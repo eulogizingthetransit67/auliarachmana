@@ -64,7 +64,7 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 function fail_(msg, code) { var e = new Error(msg); e.userMessage = msg; e.code = code || 'invalid'; throw e; }
 
 var PUBLIC = { test: getTest_, submit: submit_, result: getResult_ };
-var TEACHER = { login: function () { return {}; }, bank: function () { return { bank: BANK, own: true, pictures: true, levels: true }; }, load: load_, createTest: createTest_, updateTest: updateTest_, attempt: teacherAttempt_, stats: stats_, difficulty: difficulty_, setLevel: setLevel_,
+var TEACHER = { login: function () { return {}; }, bank: function () { return { bank: BANK, own: true, pictures: true, levels: true, tags: true }; }, load: load_, createTest: createTest_, updateTest: updateTest_, attempt: teacherAttempt_, stats: stats_, difficulty: difficulty_, setLevel: setLevel_,
   renameStudent: rename_, mergeStudents: merge_, splitStudent: split_, setStudentStatus: studentStatus_, deleteStudent: deleteStudent_, setAlerts: setAlerts_, testAlert: function () { testEmail_(alerts_().to); return { alerts: alerts_() }; }, removeClass: removeClass_, restoreClass: restoreClass_, deleteClass: deleteClass_, setAttemptStatus: attemptStatus_, gradeEssay: gradeEssay_, saveQuestion: saveQuestion_, setQuestionStatus: questionStatus_, pictures: function (req) { return { pictures: pictures_((req.ids || []).slice(0, 40).map(function (i) { return '[[pic:' + i; }).join()) }; }, savePicture: savePicture_, setShortLink: shortLink_ };
 var POOL = { test: 1, submit: 1, result: 1, bank: 1, createTest: 1, attempt: 1, stats: 1, gradeEssay: 1, saveQuestion: 1, setQuestionStatus: 1, difficulty: 1, setLevel: 1 };   // requests that need the question pool
 var READS = { pictures: 1, login: 1, bank: 1, load: 1, attempt: 1, stats: 1, difficulty: 1 };
@@ -169,7 +169,7 @@ function getTest_(req) {
   var P = {};
   v.questions = ids.map(function (id) {
     var q = BANK.q[id]; if (q.p) P[q.p] = BANK.passages[q.p];
-    return { id: id, t: q.t, q: q.q, o: q.o, p: q.p, tb: q.tb, ch: q.ch, fixed: q.fixed, unit: q.unit, num: q.n !== undefined, min: q.min, task: q.task };
+    return { id: id, t: q.t, q: q.q, o: q.o, p: q.p, tb: q.tb, ch: q.ch, fixed: q.fixed, unit: q.unit, num: q.n !== undefined, min: q.min, task: q.task, g: q.g };
   });
   v.passages = P;
   v.pictures = pictures_(JSON.stringify([v.questions, P]));
@@ -261,7 +261,8 @@ function resultView_(a, full) {
   var view = { id: a.id, code: a.code, title: a.title, name: a.student, group: a.group, submitted: a.submitted, minutes: a.minutes, right: a.right, total: a.total, percent: a.percent, band: a.band, lang: lang,
     feedback: feedback_(items, a.student, lang), review: full || opt.review !== false, passages: {} };
   view.items = items.map(function (i) {
-    var q = BANK.q[i.id], L = lesson_(q.l), r = { id: i.id, ok: i.ok, blank: i.a === null, lesson: L.name, skill: L.skills[q.s][0] };
+    var q = BANK.q[i.id], L = lesson_(q.l), r = { id: i.id, ok: i.ok, blank: i.a === null, lesson: L.name, skill: L.skills[q.s][0], g: q.g };
+    if (full && q.note) r.note = q.note;   // marking notes are for the tutor only
     if (full || q.t === 'essay') { r.s = i.s; r.typed = i.typed; }
     if (view.review || q.t === 'essay') {
       if (q.p) view.passages[q.p] = BANK.passages[q.p];
@@ -516,6 +517,7 @@ function saveQuestion_(req) {
   q.q = text_(f.text, 6000, 'question'); if (!q.q) fail_('Type the question.');
   q.x = text_(f.explanation, 6000, 'explanation');
   q.d = [1, 2, 3].indexOf(Number(f.level)) > -1 ? Number(f.level) : 2;
+  if (f.tag === '67' || (f.tag === undefined && base && base.g)) q.g = '67';   // the special tag
   if (q.t === 'mcq') {
     var opts = (f.options || []).slice(0, 8).map(function (o, i) { return { text: text_(o.text, 1500, 'option'), why: text_(o.why, 1000, 'note'), right: i === Number(f.right) }; }).filter(function (o) { return o.text; });
     if (opts.length < 2) fail_('Type at least two options.');
@@ -540,6 +542,7 @@ function saveQuestion_(req) {
     if (!q.a.length) fail_('Type at least one accepted answer.');
   } else if (q.t === 'essay') {
     if (S.id !== 'iew') fail_('Essay tasks belong in IELTS Writing.');
+    if (base && base.note) q.note = base.note;
     q.task = Number(f.task) === 1 ? 1 : 2; q.min = Math.max(20, Math.min(1000, Math.round(Number(f.min) || (q.task === 1 ? 150 : 250))));
   } else fail_('Choose the type of question.');
 
