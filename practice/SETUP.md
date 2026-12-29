@@ -45,7 +45,9 @@ Both files are made in your browser when you press the button. No copy is kept o
 
 ### The special tag "67"
 
-Questions with the **67** tag (the brain rot set for SAT Reading and Writing, IELTS Reading and IELTS Writing) stay out of new tests until you ask for them. Under **New test**, use the **67 questions** box: leave out, mix in with the others, or only these. Students see a small 67 badge on them. You can add or remove the tag in the question form. The writing tasks in this set have marking notes that only you see.
+Questions with the **67** tag (the brain rot set for SAT Reading and Writing, IELTS Reading and IELTS Writing) stay out of new tests until you ask for them. Under **New test**, use the **Tagged questions** box: *Leave out 67* (the normal setting), *Show all questions*, or *Only 67*. Students see a small 67 badge on them. To tag a question yourself, start its text with `[[tag:67]]`. The writing tasks in this set have marking notes that only you see.
+
+If you already added this set with **Questions > Import questions**, your own copies stay and the built-in ones step aside, so nothing appears twice.
 
 ### Difficulty tags
 

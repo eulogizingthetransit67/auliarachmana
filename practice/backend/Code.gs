@@ -64,7 +64,7 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 function fail_(msg, code) { var e = new Error(msg); e.userMessage = msg; e.code = code || 'invalid'; throw e; }
 
 var PUBLIC = { test: getTest_, submit: submit_, result: getResult_ };
-var TEACHER = { login: function () { return {}; }, bank: function () { return { bank: BANK, own: true, pictures: true, levels: true, tags: true }; }, load: load_, createTest: createTest_, updateTest: updateTest_, attempt: teacherAttempt_, stats: stats_, difficulty: difficulty_, setLevel: setLevel_,
+var TEACHER = { login: function () { return {}; }, bank: function () { return { bank: BANK, own: true, pictures: true, levels: true }; }, load: load_, createTest: createTest_, updateTest: updateTest_, attempt: teacherAttempt_, stats: stats_, difficulty: difficulty_, setLevel: setLevel_,
   renameStudent: rename_, mergeStudents: merge_, splitStudent: split_, setStudentStatus: studentStatus_, deleteStudent: deleteStudent_, setAlerts: setAlerts_, testAlert: function () { testEmail_(alerts_().to); return { alerts: alerts_() }; }, removeClass: removeClass_, restoreClass: restoreClass_, deleteClass: deleteClass_, setAttemptStatus: attemptStatus_, gradeEssay: gradeEssay_, saveQuestion: saveQuestion_, setQuestionStatus: questionStatus_, pictures: function (req) { return { pictures: pictures_((req.ids || []).slice(0, 40).map(function (i) { return '[[pic:' + i; }).join()) }; }, savePicture: savePicture_, setShortLink: shortLink_ };
 var POOL = { test: 1, submit: 1, result: 1, bank: 1, createTest: 1, attempt: 1, stats: 1, gradeEssay: 1, saveQuestion: 1, setQuestionStatus: 1, difficulty: 1, setLevel: 1 };   // requests that need the question pool
 var READS = { pictures: 1, login: 1, bank: 1, load: 1, attempt: 1, stats: 1, difficulty: 1 };
@@ -169,7 +169,7 @@ function getTest_(req) {
   var P = {};
   v.questions = ids.map(function (id) {
     var q = BANK.q[id]; if (q.p) P[q.p] = BANK.passages[q.p];
-    return { id: id, t: q.t, q: q.q, o: q.o, p: q.p, tb: q.tb, ch: q.ch, fixed: q.fixed, unit: q.unit, num: q.n !== undefined, min: q.min, task: q.task, g: q.g };
+    return { id: id, t: q.t, q: q.q, o: q.o, p: q.p, tb: q.tb, ch: q.ch, fixed: q.fixed, unit: q.unit, num: q.n !== undefined, min: q.min, task: q.task };
   });
   v.passages = P;
   v.pictures = pictures_(JSON.stringify([v.questions, P]));
@@ -261,7 +261,7 @@ function resultView_(a, full) {
   var view = { id: a.id, code: a.code, title: a.title, name: a.student, group: a.group, submitted: a.submitted, minutes: a.minutes, right: a.right, total: a.total, percent: a.percent, band: a.band, lang: lang,
     feedback: feedback_(items, a.student, lang), review: full || opt.review !== false, passages: {} };
   view.items = items.map(function (i) {
-    var q = BANK.q[i.id], L = lesson_(q.l), r = { id: i.id, ok: i.ok, blank: i.a === null, lesson: L.name, skill: L.skills[q.s][0], g: q.g };
+    var q = BANK.q[i.id], L = lesson_(q.l), r = { id: i.id, ok: i.ok, blank: i.a === null, lesson: L.name, skill: L.skills[q.s][0] };
     if (full && q.note) r.note = q.note;   // marking notes are for the tutor only
     if (full || q.t === 'essay') { r.s = i.s; r.typed = i.typed; }
     if (view.review || q.t === 'essay') {
@@ -299,7 +299,7 @@ function key_(q) { if (q.t === 'mcq') return q.o[q.a]; if (q.t === 'essay') retu
 function show_(q, v) { if (v === null || v === undefined) return ''; return q.t === 'mcq' ? (q.o[v] === undefined ? '' : q.o[v]) : v; }
 // Turns "$\ce{H2O}$" style text into something readable in a spreadsheet cell.
 function plain_(s) {
-  s = String(s).replace(/\[\[pic:[a-z0-9]+(?:\|([^\]]*))?\]\]/g, function (m, d) { return d && d !== 'picture' ? '[picture: ' + d + ']' : '[picture]'; }).replace(/\\\$/g, '\u0001').replace(/\$/g, '').replace(/\{,\}/g, ',').replace(/\*\*|\*/g, '');
+  s = String(s).replace(/\[\[tag:[^\]]*\]\]\s*/g, '').replace(/\[\[pic:[a-z0-9]+(?:\|([^\]]*))?\]\]/g, function (m, d) { return d && d !== 'picture' ? '[picture: ' + d + ']' : '[picture]'; }).replace(/\\\$/g, '\u0001').replace(/\$/g, '').replace(/\{,\}/g, ',').replace(/\*\*|\*/g, '');
   s = s.replace(/\\[dt]?frac(\d)(\d)/g, '$1/$2').replace(/\\(cos|sin|tan|log|sqrt)\b(?!\{)/g, '$1').replace(/\\ell\b/g, 'ℓ').replace(/\\approx/g, '≈').replace(/\\ne\b/g, '≠').replace(/\\Rightarrow/g, '→');
   for (var i = 0; i < 4; i++) s = s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/\\(?:ce|text|overline|sqrt(?:\[\d\])?)\{([^{}]*)\}/g, function (m, a) { return m.indexOf('sqrt') > 0 ? '√(' + a + ')' : a; }).replace(/([\^_])\{([^{}]*)\}/g, '$1$2');
   return s.replace(/\\times/g, '×').replace(/\\cdot/g, '·').replace(/\\pi/g, 'π').replace(/\\le\b/g, '≤').replace(/\\ge\b/g, '≥').replace(/\\Delta/g, 'Δ').replace(/\\alpha/g, 'α').replace(/\\circ/g, '°').replace(/<=>/g, '⇌').replace(/->|\\rightarrow/g, '→').replace(/\\[a-zA-Z]+/g, '').replace(/\\[,\s]/g, ' ').replace(/[{}]/g, '').replace(/\u0001/g, '$').replace(/[ \t]+/g, ' ').trim();
@@ -462,17 +462,25 @@ function setLevel_(req) {
    A question that a test already uses is never rewritten when its answer changes: the new version gets its own id,
    so results that were already sent keep showing exactly what the student saw. */
 var BUILT_IN_;
+// The same code as site/js/sign.js: it recognises a question that the tutor imported and that is also in the built-in pool.
+function sign_(q) {
+  var flat = function (s) { return String(s || '').replace(/\[\[(tag|pic):[^\]]*\]\]/g, '').replace(/\s+/g, ' ').trim(); };
+  var s = [q.l, flat(q.q)].concat((q.o || []).map(flat).sort()).join('\u0001'), h = 7;
+  for (var i = 0; i < s.length; i++) h = (h * 131 + s.charCodeAt(i)) % 9007199254;
+  return h.toString(36);
+}
 function addOwn_() {
   if (BUILT_IN_) BANK = JSON.parse(BUILT_IN_); else BUILT_IN_ = JSON.stringify(BANK);
   LES_ = null;
   rows_('Passages').forEach(function (p) { BANK.passages[p.id] = { title: p.title, text: p.text.trim(), own: p.subject }; });
-  var replaced = {}, live = [];
+  var replaced = {}, live = [], src = {};
+  Object.keys(BANK.q).forEach(function (id) { if (BANK.q[id].src) src[BANK.q[id].src] = id; });
   rows_('Questions').forEach(function (r) {
     var d = parse_(r.data, null), q = d && d.q; if (!q || !q.l || !q.t || !q.q) return;       // a row that was edited by hand and broke is skipped
     var L = place_(q.l, d.lesson); if (!L) return;
     if (!L.skills[q.s]) L.skills[q.s] = d.skill || [L.name, ''];
     q.own = r.status; BANK.q[r.id] = q;
-    if (r.status === 'active') { live.push([L, r.id]); if (q.from) replaced[q.from] = 1; }
+    if (r.status === 'active') { live.push([L, r.id]); if (q.from) replaced[q.from] = 1; var twin = src[q.src || sign_(q)]; if (twin) { replaced[twin] = 1; q.src = BANK.q[twin].src; if (BANK.q[twin].note && !q.note) q.note = BANK.q[twin].note; } }
   });
   Object.keys(replaced).forEach(function (id) { var L = has_(BANK.q, id) && lesson_(BANK.q[id].l); if (L) L.q = L.q.filter(function (x) { return x !== id; }); });
   live.forEach(function (x) { x[0].q.push(x[1]); });
@@ -517,7 +525,7 @@ function saveQuestion_(req) {
   q.q = text_(f.text, 6000, 'question'); if (!q.q) fail_('Type the question.');
   q.x = text_(f.explanation, 6000, 'explanation');
   q.d = [1, 2, 3].indexOf(Number(f.level)) > -1 ? Number(f.level) : 2;
-  if (f.tag === '67' || (f.tag === undefined && base && base.g)) q.g = '67';   // the special tag
+  if (base && base.src) q.src = base.src;   // still the same question after an edit
   if (q.t === 'mcq') {
     var opts = (f.options || []).slice(0, 8).map(function (o, i) { return { text: text_(o.text, 1500, 'option'), why: text_(o.why, 1000, 'note'), right: i === Number(f.right) }; }).filter(function (o) { return o.text; });
     if (opts.length < 2) fail_('Type at least two options.');
