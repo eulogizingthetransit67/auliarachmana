@@ -158,6 +158,7 @@ const PROFILE = {
     { section: "Belajar ngan Aman" },
     { icon: "whatsapp", label: "'Belajar ngan Aman' WhatsApp Channel", sub: "Let's learn Chemistry and English together for free!", url: "https://www.whatsapp.com/channel/0029VbDdHId4IBhBjdWWn11Y", highlight: true },
     { icon: "drive",    label: "'Belajar ngan Aman' Study Materials", sub: "Click here to access the class materials (via Google Drive).", url: "https://drive.google.com/drive/folders/1G3zWP4L8IRV16xOi1jhDO6Hv4k7nnahM?usp=drive_link" },
+    { icon: "book",     label: "SAT & IELTS prep", sub: "Grammar terms guide for SAT and IELTS.", url: "grammar.html" },
     { section: "Chemducation by Rachman" },
     { icon: "flask", label: "Chemducation by Rachman (CbR)", sub: "Basic Chemistry for Everyone from ME!", url: "https://mineisbigyo.wordpress.com/chemducation-by-rachman-cbr/" },
     { icon: "flask", label: "Kimia Instrumental 101 | Instrumental Chemistry 101", sub: "This is a part of CbR (Chemducation by Rachman)", url: "https://mineisbigyo.wordpress.com/kimia-instrumental-101-instrumental-chemistry-101/" }
@@ -230,7 +231,7 @@ const PROFILE = {
     }
     const a = document.createElement("a");
     a.href = item.url;
-    if (!/^(mailto|tel):/.test(item.url)) { a.target = "_blank"; a.rel = "noopener"; }
+    if (/^https?:/.test(item.url)) { a.target = "_blank"; a.rel = "noopener"; }  /* own pages open in the same tab */
     if (item.highlight) a.classList.add("highlight");
     const ic = document.createElement("span");
     ic.className = "ic";
@@ -247,7 +248,7 @@ const PROFILE = {
     const ar = document.createElement("span");
     ar.className = "ar";
     ar.setAttribute("aria-hidden", "true");
-    ar.textContent = "↗";
+    ar.textContent = /^https?:/.test(item.url) ? "↗" : "→";
     a.append(ic, lb, ar);
     nav.appendChild(a);
   });
