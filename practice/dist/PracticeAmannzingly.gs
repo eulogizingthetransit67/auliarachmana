@@ -370,7 +370,10 @@ function feedback_(items, name, lang) {
 
 /* ---------- Teacher side ---------- */
 function load_() {
+  var sent = {}; rows_('Attempts').forEach(function (a) { sent[a.code] = 1; });
   return {
+    // Deleted tests that students already sent: the tutor page still marks their questions as given.
+    past: rows_('Tests').filter(function (t) { return t.status === 'deleted' && sent[t.code]; }).map(function (t) { return { code: t.code, title: t.title, created: t.created, groups: parse_(t.groups, []), questions: parse_(t.questions, []) }; }),
     tests: rows_('Tests').filter(function (t) { return t.status !== 'deleted'; }).map(function (t) { var v = testView_(t); v.status = t.status; v.created = t.created; v.off = parse_(t.groups, []).filter(function (g) { return v.groups.indexOf(g) < 0; }); v.lessons = parse_(t.lessons, []); v.questions = parse_(t.questions, []); return v; }).reverse(),
     students: rows_('Students').map(function (s) { return { id: s.id, name: s.name, group: s.group, aliases: parse_(s.aliases, []), status: s.status, created: s.created }; }),
     attempts: rows_('Attempts').map(function (a) {

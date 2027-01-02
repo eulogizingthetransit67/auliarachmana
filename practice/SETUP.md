@@ -43,6 +43,10 @@ Claude can do steps 2 and 3 for you once the repository exists and you have the 
 
 Both files are made in your browser when you press the button. No copy is kept online, so there is nothing to delete later except the file in your own downloads.
 
+### Questions a class already had
+
+Under **New test**, choose the class as well as the lessons. Questions that class already had are marked **Given to …**, are not picked for the new test, and each lesson shows how many are new. Untick **Leave out questions they already had** to allow repeats. A question counts as given when you make a test with it for that class. If you delete a test that nobody sent, its questions count as new again.
+
 ### The special tag "67"
 
 Questions with the **67** tag (the brain rot set for SAT Reading and Writing, IELTS Reading and IELTS Writing) stay out of new tests until you ask for them. Under **New test**, use the **Tagged questions** box: *Leave out 67* (the normal setting), *Show all questions*, or *Only 67*. Students see a small 67 badge on them. To tag a question yourself, start its text with `[[tag:67]]`. The writing tasks in this set have marking notes that only you see.

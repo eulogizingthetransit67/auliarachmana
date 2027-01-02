@@ -141,3 +141,12 @@ test('a question that the tutor imported before takes the place of the built-in 
   let r = b.T('saveQuestion', { question: imported(b, q) }); assert.ok(!inLesson(r.bank, id)); assert.ok(inLesson(r.bank, r.id)); assert.equal(r.bank.q[r.id].src, q.src);
   r = b.T('saveQuestion', { id: r.id, question: imported(b, r.bank.q[r.id], { text: '[[tag:67]]\n\nA new text' }) }); assert.ok(!inLesson(r.bank, id)); assert.equal(r.bank.q[r.id].q, '[[tag:67]]\n\nA new text');
   const e = Object.keys(bank.q).find(i => bank.q[i].note); r = b.T('saveQuestion', { id: e, question: imported(b, bank.q[e], { text: 'New task' }) }); assert.equal(r.bank.q[r.id].note, bank.q[e].note); assert.ok(!inLesson(r.bank, e)); });
+
+// Questions a class already had.
+test('a question counts as given to its class, also after an edit, a removed class or a deleted test', async () => { const { given, classesIn } = await import('../site/js/given.js'), b = boot(), bank = b.T('bank').bank, ids = Object.keys(bank.q).filter(i => bank.q[i].l === KC), at = (i, g) => classesIn(given(b.T('bank').bank, b.T('load'))(i, g));
+  const one = b.T('createTest', { title: 'One', questions: ids.slice(0, 3), groups: ['XI IPA 1'] }).code, two = b.T('createTest', { title: 'Two', questions: ids.slice(2, 5), groups: ['XI IPA 2'] }).code;
+  assert.deepEqual(at(ids[0]), ['XI IPA 1']); assert.deepEqual(at(ids[2]).sort(), ['XI IPA 1', 'XI IPA 2']); assert.deepEqual(at(ids[2], ['xi ipa 2']), ['XI IPA 2']); assert.deepEqual(at(ids[4], ['XI IPA 1']), []); assert.deepEqual(at(ids[9]), []);
+  const q = bank.q[ids[0]], r = b.T('saveQuestion', { id: ids[0], question: imported(b, q, { type: q.t === 'mcq' ? 'mcq' : q.n !== undefined ? 'number' : 'words', text: q.q + ' (edited)', number: String(q.n), accept: [].concat(q.a).join('\n') }) }); assert.notEqual(r.id, ids[0]); assert.deepEqual(at(r.id), ['XI IPA 1']);
+  b.T('removeClass', { group: 'XI IPA 1' }); assert.deepEqual(at(ids[1]), ['XI IPA 1']);
+  send(b, { bank, ids: ids.slice(2, 5), code: two }, 'Alif', 'XI IPA 2'); b.T('updateTest', { code: two, status: 'deleted' }); assert.deepEqual(at(ids[4]), ['XI IPA 2']); assert.equal(b.T('load').tests.length, 1);
+  b.T('updateTest', { code: one, status: 'deleted' }); assert.deepEqual(at(ids[1]), []); });
